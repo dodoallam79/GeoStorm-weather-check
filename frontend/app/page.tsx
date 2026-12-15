@@ -261,49 +261,91 @@ export default function Page() {
   }, [data, criteria]);
 
   return (
-    <main className="appShell">
-      <header className="appTopbar">
-        <div className="appBrand"><div className="appLogo">≋</div><div><div className="appName">GeoStrom analysis</div><div className="appSubtitle">Marine Weather Operations</div></div></div>
-        <div className={busy ? "connectionState isBusy" : "connectionState"}><span className="connectionDot" />{busy ? "Analyzing" : "Ready"}</div>
+    <main className="appShell offshoreShell">
+      <header className="appTopbar offshoreTopbar">
+        <div className="appBrand"><div className="appLogo">≋</div><div><div className="appName">GeoStrom analysis</div><div className="appSubtitle">OFFSHORE INTELLIGENCE</div></div></div>
+        <div className={busy ? "connectionState isBusy" : "connectionState"}><span className="connectionDot" />{busy ? "ANALYZING" : "SYSTEM READY"}</div>
       </header>
-      <div className="appContent">
+
+      <div className="appContent offshoreContent">
         {activeTab === "overview" && <>
-          <section className="welcomeBlock"><div className="eyebrow">FORECAST OVERVIEW</div><h1>Weather assessment</h1><p>Check marine conditions against your work criteria.</p></section>
-          <section className="uploadPanel"><div className="panelIcon">↑</div><div className="uploadCopy"><h2>{file ? "Forecast selected" : "Upload StormGeo forecast"}</h2><p>{file ? file.name : "Choose a PDF report to analyze weather conditions."}</p></div><label className="primaryUpload"><input type="file" accept="application/pdf" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} />{busy ? "Analyzing…" : file ? "Replace PDF" : "Choose PDF"}</label>{error && <pre className="errorBox">{error}</pre>}{busy && <div className="progressTrack"><span /></div>}</section>
-          <section className="sectionHeading"><div><div className="eyebrow">RESULTS</div><h2>Assessment summary</h2></div><span className="resultCount">{data?.count_points ?? 0} periods</span></section>
-          <section className="mobileStats">
-            <article className="statCard locationStat"><span className="statLabel">Location</span><strong>{location}</strong><small>Forecast area</small></article>
-            <article className="statCard"><span className="statLabel">Total periods</span><strong>{data?.count_points ?? "—"}</strong><small>Forecast samples</small></article>
-            <article className="statCard goodStat"><span className="statLabel">Workable</span><strong>{data ? workableCount : "—"}</strong><small>{data && data.count_points ? Math.round((workableCount / data.count_points) * 100) : 0}% of periods</small></article>
-            <article className="statCard badStat"><span className="statLabel">Not workable</span><strong>{data ? notWorkableCount : "—"}</strong><small>Outside criteria</small></article>
+          <section className="offshoreHero">
+            <div className="heroKicker">MARINE OPERATIONS · UAE</div>
+            <div className="heroCopy"><div className="heroOverline">WEATHER WINDOW INTELLIGENCE</div><h1>Plan the window.<br/><em>Protect the operation.</em></h1><p>StormGeo forecast assessment for offshore workability.</p></div>
+            <div className="heroBottom"><span>LIVE FORECAST ASSESSMENT</span><span className="heroLine"/></div>
           </section>
-          {data && <section className={`assessmentBanner ${allMeet ? "assessmentGood" : "assessmentBad"}`}><span className="assessmentSymbol">{allMeet ? "✓" : "!"}</span><div><strong>{allMeet ? "All periods meet criteria" : "Some periods do not meet criteria"}</strong><p>Wind &lt; {criteria.ws50mMax} kts · Sea ≤ {criteria.hmaxMax} ft</p></div></section>}
-          <section className="contentPanel"><div className="panelHeading"><div><div className="eyebrow">DAY BY DAY</div><h2>Daily summary</h2></div><span>{dailySummary.length} days</span></div>
-            {dailySummary.length === 0 ? <div className="emptyState"><span>▤</span><strong>No forecast loaded</strong><p>Upload a StormGeo PDF to see the daily assessment.</p></div> :
-              <div className="dailyCards">{dailySummary.map((r, i) => <article className="dailyCard" key={i}><div className="dailyCardTop"><div><strong>{r.day}</strong><span>{r.date}</span></div><span className={`statusBadge ${r.status === "SUITABLE" ? "statusGood" : "statusBad"}`}>{r.status}</span></div><div className="dailyMetrics"><div><span>Max wind</span><strong className={r.maxWind !== null && r.maxWind >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.maxWind ?? "—"} <small>kts</small></strong></div><div><span>Max sea</span><strong className={r.maxSea !== null && r.maxSea > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.maxSea ?? "—"} <small>ft</small></strong></div><div><span>Max TP</span><strong className={r.maxTp !== null && r.maxTp > criteria.tpMax ? "badNum" : "goodNum"}>{r.maxTp ?? "—"} <small>s</small></strong></div></div>{r.status !== "SUITABLE" && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}
+
+          <section className="missionHeader">
+            <div><div className="eyebrow">OPERATIONAL STATUS</div><h2>Weather decision</h2></div>
+            <span className="resultCount">{data?.count_points ?? 0} forecast periods</span>
+          </section>
+          <section className={`decisionPanel ${!data ? "decisionPending" : allMeet ? "decisionGo" : "decisionNoGo"}`}>
+            <div className="decisionLeft">
+              <span className="decisionEyebrow">{!data ? "AWAITING FORECAST" : "OVERALL ASSESSMENT"}</span>
+              <strong>{!data ? "NO DATA" : allMeet ? "GO" : "NO-GO"}</strong>
+              <span className="decisionCaption">{!data ? "Upload a StormGeo PDF to assess conditions." : allMeet ? "All forecast periods meet the current criteria." : "One or more periods exceed the operating limits."}</span>
+            </div>
+            <div className="decisionGauge">{!data ? "—" : allMeet ? "✓" : "!"}</div>
+          </section>
+
+          <section className="criteriaStrip">
+            <div><span>WIND · WS50M</span><strong>&lt; {criteria.ws50mMax} <small>KTS</small></strong></div>
+            <div><span>SEA · HMAX</span><strong>≤ {criteria.hmaxMax} <small>FT</small></strong></div>
+            <div><span>PEAK PERIOD</span><strong>&lt; {criteria.tpMax} <small>SEC</small></strong></div>
+          </section>
+
+          <section className="uploadPanel offshoreUpload">
+            <div className="uploadCopy"><div className="eyebrow">FORECAST INPUT</div><h2>{file ? "Forecast loaded" : "Analyze a StormGeo forecast"}</h2><p>{file ? file.name : "Import the latest PDF to calculate safe weather windows."}</p></div>
+            <label className="primaryUpload"><input type="file" accept="application/pdf" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} />{busy ? "ANALYZING FORECAST…" : file ? "REPLACE REPORT" : "＋  UPLOAD FORECAST PDF"}</label>
+            {error && <pre className="errorBox">{error}</pre>}{busy && <div className="progressTrack"><span /></div>}
+          </section>
+
+          <section className="missionHeader">
+            <div><div className="eyebrow">FORECAST PERFORMANCE</div><h2>Operational snapshot</h2></div>
+            <span className="resultCount">{location}</span>
+          </section>
+          <section className="mobileStats offshoreStats">
+            <article className="statCard locationStat"><span className="statLabel">FIELD / LOCATION</span><strong>{location}</strong><small>Forecast area</small></article>
+            <article className="statCard"><span className="statLabel">TOTAL PERIODS</span><strong>{data?.count_points ?? "—"}</strong><small>Forecast samples</small></article>
+            <article className="statCard goodStat"><span className="statLabel">WORKABLE</span><strong>{data ? workableCount : "—"}</strong><small>{data && data.count_points ? Math.round((workableCount / data.count_points) * 100) : 0}% of periods</small></article>
+            <article className="statCard badStat"><span className="statLabel">NOT WORKABLE</span><strong>{data ? notWorkableCount : "—"}</strong><small>Outside criteria</small></article>
+          </section>
+
+          <section className="contentPanel offshorePanel">
+            <div className="panelHeading"><div><div className="eyebrow">CONTINUOUS OPERABILITY</div><h2>Next workable window</h2></div><span className="windowMark">GST · UTC+4</span></div>
+            {data?.next_window ? <div className="nextWindow"><div><span>NEXT AVAILABLE</span><strong>{ddmmFromISO(data.next_window.start)} · {hhmmFromISO(data.next_window.start)}</strong></div><div><span>UNTIL</span><strong>{ddmmFromISO(data.next_window.end)} · {hhmmFromISO(data.next_window.end)}</strong></div><div><span>VALID PERIODS</span><strong>{data.next_window.count_points}</strong></div></div> : <div className="windowEmpty">{data ? "No workable window identified in this forecast." : "Your next workable weather window will appear here after analysis."}</div>}
+            {data?.windows?.length ? <div className="windowList">{data.windows.slice(0,4).map((w,i)=><div className="windowRow" key={i}><span className="windowIndex">0{i+1}</span><div><strong>{ddmmFromISO(w.start)} · {hhmmFromISO(w.start)} — {ddmmFromISO(w.end)} · {hhmmFromISO(w.end)}</strong><small>{w.count_points} workable forecast periods</small></div><span className="windowTag">GO</span></div>)}</div> : null}
+          </section>
+
+          <section className="contentPanel offshorePanel">
+            <div className="panelHeading"><div><div className="eyebrow">DAILY OPERABILITY</div><h2>Daily assessment</h2></div><span>{dailySummary.length} days</span></div>
+            {dailySummary.length === 0 ? <div className="emptyState"><strong>Forecast data not loaded</strong><p>Upload a StormGeo PDF to generate daily operational status.</p></div> :
+              <div className="dailyCards">{dailySummary.map((r,i)=><article className="dailyCard" key={i}><div className="dailyCardTop"><div><strong>{r.day}</strong><span>{r.date}</span></div><span className={`statusBadge ${r.status === "SUITABLE" ? "statusGood" : "statusBad"}`}>{r.status === "SUITABLE" ? "GO" : "NO-GO"}</span></div><div className="dailyMetrics"><div><span>MAX WIND</span><strong className={r.maxWind !== null && r.maxWind >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.maxWind ?? "—"} <small>KTS</small></strong></div><div><span>MAX SEA</span><strong className={r.maxSea !== null && r.maxSea > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.maxSea ?? "—"} <small>FT</small></strong></div><div><span>MAX TP</span><strong className={r.maxTp !== null && r.maxTp > criteria.tpMax ? "badNum" : "goodNum"}>{r.maxTp ?? "—"} <small>SEC</small></strong></div></div>{r.status !== "SUITABLE" && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}
           </section>
         </>}
+
         {activeTab === "periods" && <>
-          <section className="welcomeBlock"><div className="eyebrow">DETAILED FORECAST</div><h1>Forecast periods</h1><p>Review each time slot and its workability result.</p></section>
-          <section className="contentPanel"><div className="panelHeading"><div><div className="eyebrow">ALL DATA POINTS</div><h2>Period details</h2></div><span>{periodRows.length} periods</span></div>
-            {periodRows.length === 0 ? <div className="emptyState"><span>◷</span><strong>No periods available</strong><p>Upload a StormGeo PDF from Overview first.</p></div> :
-              <div className="periodCards">{periodRows.map((r, i) => <article className="periodCard" key={i}><div className="periodCardTop"><div><strong>{r.day}</strong><span>{r.date} · {r.time} GST</span></div><span className={`statusBadge ${r.pass ? "statusGood" : "statusBad"}`}>{r.pass ? "WORKABLE" : "NOT WORKABLE"}</span></div><div className="periodMetrics"><div><span>Wind direction</span><strong>{r.dir}</strong></div><div><span>Wind</span><strong className={r.ws50m !== null && r.ws50m >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.ws50m !== null ? n1(r.ws50m) : "—"} <small>kts</small></strong></div><div><span>Sea (Hmax)</span><strong className={r.hmax !== null && r.hmax > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.hmax !== null ? n1(r.hmax) : "—"} <small>ft</small></strong></div><div><span>Peak period</span><strong className={r.tp !== null && r.tp > criteria.tpMax ? "badNum" : "goodNum"}>{r.tp !== null ? n1(r.tp) : "—"} <small>s</small></strong></div></div>{!r.pass && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}
+          <section className="subpageHero"><div className="eyebrow">FORECAST DATA · GST</div><h1>Period analysis</h1><p>Every forecast sample, checked against the active operating limits.</p></section>
+          <section className="contentPanel offshorePanel"><div className="panelHeading"><div><div className="eyebrow">DETAILED CONDITIONS</div><h2>Forecast periods</h2></div><span>{periodRows.length} records</span></div>
+            {periodRows.length === 0 ? <div className="emptyState"><strong>No forecast loaded</strong><p>Upload a StormGeo PDF from Overview first.</p></div> :
+              <div className="periodCards">{periodRows.map((r,i)=><article className="periodCard" key={i}><div className="periodCardTop"><div><strong>{r.day} · {r.date}</strong><span>{r.time} GST</span></div><span className={`statusBadge ${r.pass ? "statusGood" : "statusBad"}`}>{r.pass ? "GO" : "NO-GO"}</span></div><div className="periodMetrics"><div><span>WIND DIRECTION</span><strong>{r.dir}</strong></div><div><span>WIND SPEED</span><strong className={r.ws50m !== null && r.ws50m >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.ws50m !== null ? n1(r.ws50m) : "—"} <small>KTS</small></strong></div><div><span>SEA HEIGHT</span><strong className={r.hmax !== null && r.hmax > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.hmax !== null ? n1(r.hmax) : "—"} <small>FT</small></strong></div><div><span>PEAK PERIOD</span><strong className={r.tp !== null && r.tp > criteria.tpMax ? "badNum" : "goodNum"}>{r.tp !== null ? n1(r.tp) : "—"} <small>SEC</small></strong></div></div>{!r.pass && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}
           </section>
         </>}
+
         {activeTab === "settings" && <>
-          <section className="welcomeBlock"><div className="eyebrow">CONFIGURATION</div><h1>Work criteria</h1><p>Set the weather limits used to assess each forecast period.</p></section>
-          <section className="contentPanel settingsPanel" ref={(el) => (panelRef.current = el)}><div className="panelHeading"><div><div className="eyebrow">THRESHOLDS</div><h2>Operating limits</h2></div><span>GST · UTC+4</span></div>
-            <div className="settingsField"><label htmlFor="wind-limit">Maximum wind speed</label><div className="inputWithUnit"><input id="wind-limit" type="number" min="0" step="0.1" value={draftWs50m} onChange={(e) => setDraftWs50m(Number(e.target.value))}/><span>knots</span></div><small>Workable when wind is strictly below this limit.</small></div>
-            <div className="settingsField"><label htmlFor="sea-limit">Maximum sea height (Hmax)</label><div className="inputWithUnit"><input id="sea-limit" type="number" min="0" step="0.1" value={draftHmax} onChange={(e) => setDraftHmax(Number(e.target.value))}/><span>ft</span></div><small>Workable when Hmax is at or below this limit.</small></div>
-            <div className="criteriaPreview"><div><span>Wind limit</span><strong>&lt; {criteria.ws50mMax} kts</strong></div><div><span>Sea limit</span><strong>≤ {criteria.hmaxMax} ft</strong></div><div><span>Peak period</span><strong>&lt; {criteria.tpMax} s</strong></div></div>
-            <button className="saveCriteriaBtn" type="button" onClick={applyChanges}>Save criteria{file ? " & re-analyze" : ""}</button>{error && <pre className="errorBox">{error}</pre>}
+          <section className="subpageHero"><div className="eyebrow">OPERATIONAL LIMITS</div><h1>Work criteria</h1><p>Configure the limits used by the weather assessment engine.</p></section>
+          <section className="contentPanel settingsPanel offshorePanel" ref={(el) => (panelRef.current = el)}><div className="panelHeading"><div><div className="eyebrow">THRESHOLD CONTROL</div><h2>Operating limits</h2></div><span className="windowMark">GST · UTC+4</span></div>
+            <div className="settingsField"><label htmlFor="wind-limit">Maximum wind speed · Ws50m</label><div className="inputWithUnit"><input id="wind-limit" type="number" min="0" step="0.1" value={draftWs50m} onChange={(e) => setDraftWs50m(Number(e.target.value))}/><span>knots</span></div><small>Workable when wind is strictly below this limit.</small></div>
+            <div className="settingsField"><label htmlFor="sea-limit">Maximum sea height · Hmax</label><div className="inputWithUnit"><input id="sea-limit" type="number" min="0" step="0.1" value={draftHmax} onChange={(e) => setDraftHmax(Number(e.target.value))}/><span>ft</span></div><small>Workable when Hmax is at or below this limit.</small></div>
+            <div className="criteriaPreview"><div><span>WIND LIMIT</span><strong>&lt; {criteria.ws50mMax} kts</strong></div><div><span>SEA LIMIT</span><strong>≤ {criteria.hmaxMax} ft</strong></div><div><span>PEAK PERIOD</span><strong>&lt; {criteria.tpMax} sec</strong></div></div>
+            <button className="saveCriteriaBtn" type="button" onClick={applyChanges}>SAVE OPERATING LIMITS{file ? " & RE-ANALYZE" : ""}</button>{error && <pre className="errorBox">{error}</pre>}
           </section>
-          <section className="settingsNote"><strong>Analysis rules remain unchanged</strong><p>Only the wind and sea thresholds above are editable here. Peak period retains its existing 5-second limit.</p></section>
+          <section className="settingsNote"><strong>Assessment engine unchanged</strong><p>Wind, sea and peak-period evaluation retain their existing rules. Only the wind and sea thresholds are editable here.</p></section>
         </>}
       </div>
-      <nav className="bottomNav" aria-label="Main navigation">
-        <button type="button" className={activeTab === "overview" ? "navItem active" : "navItem"} onClick={() => setActiveTab("overview")}><span>⌂</span><small>Overview</small></button>
-        <button type="button" className={activeTab === "periods" ? "navItem active" : "navItem"} onClick={() => setActiveTab("periods")}><span>▤</span><small>Periods</small></button>
+      <nav className="bottomNav offshoreNav" aria-label="Main navigation">
+        <button type="button" className={activeTab === "overview" ? "navItem active" : "navItem"} onClick={() => setActiveTab("overview")}><span>⌂</span><small>Dashboard</small></button>
+        <button type="button" className={activeTab === "periods" ? "navItem active" : "navItem"} onClick={() => setActiveTab("periods")}><span>▤</span><small>Analysis</small></button>
         <button type="button" className={activeTab === "settings" ? "navItem active" : "navItem"} onClick={() => setActiveTab("settings")}><span>⚙</span><small>Criteria</small></button>
       </nav>
     </main>
