@@ -2,10 +2,10 @@ import "./globals.css";
 import type { ReactNode } from "react";
 
 export const metadata = {
-  title: "GeoStorm | Weather Criteria Checker",
+  title: "GeoStrom analysis | Weather Criteria Analysis",
   description: "Offshore weather intelligence and StormGeo forecast analysis.",
-  applicationName: "GeoStorm",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "GeoStorm" },
+  applicationName: "GeoStrom analysis",
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "GeoStrom analysis" },
   formatDetection: { telephone: false },
 };
 
