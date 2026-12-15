@@ -9,6 +9,10 @@ on:
       - "frontend/**"
       - ".github/workflows/android-apk.yml"
 
+concurrency:
+  group: geostorm-android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -58,7 +62,7 @@ jobs:
 
       - name: Build debug APK
         working-directory: frontend/android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
