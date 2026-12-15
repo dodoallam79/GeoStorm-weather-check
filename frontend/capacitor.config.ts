@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "com.geostorm.weatherchecker",
-  appName: "GeoStrom analysis",
+  appName: "GeoStorm criteria analysis",
   webDir: "out",
   server: {
     androidScheme: "https",
