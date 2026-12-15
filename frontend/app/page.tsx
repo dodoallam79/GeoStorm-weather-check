@@ -75,7 +75,7 @@ function formatReason(criteria: Criteria, v: { ws50m?: number; hmax?: number; tp
     parts.push(`Tp ${n1(v.tp)}>${criteria.tpMax}s`);
   }
   if (v.ws50m !== undefined && Number.isFinite(v.ws50m) && v.ws50m >= criteria.ws50mMax) {
-    parts.push(`Wind ${n1(v.ws50m)}>${criteria.ws50mMax}kts`);
+    parts.push(`Wind ${n1(v.ws50m)}≥${criteria.ws50mMax}kts`);
   }
   return parts.length ? parts.join(", ") : "Within limits";
 }
@@ -156,8 +156,6 @@ export default function Page() {
         `${apiBase}/analyze` +
         `?ws50m_max_knots=${encodeURIComponent(crit.ws50mMax)}` +
         `&hmax_max_ft=${encodeURIComponent(crit.hmaxMax)}` +
-        `&tp_max_s=${encodeURIComponent(crit.tpMax)}` +
-        `&min_consecutive_points=${encodeURIComponent(crit.minConsecutive)}` +
         `&tz_offset=${encodeURIComponent(crit.tzOffset)}`;
 
       const res = await fetch(url, { method: "POST", body: form });
