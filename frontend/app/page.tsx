@@ -140,7 +140,7 @@ export default function Page() {
     setError(null);
     setBusy(true);
     try {
-      if (!apiBase) throw new Error("Missing NEXT_PUBLIC_API_BASE in Vercel environment variables.");
+      if (!apiBase) throw new Error("The analysis service is not configured. Please contact the GeoStorm administrator.");
 
       const form = new FormData();
       form.append("file", selectedFile);
@@ -149,8 +149,6 @@ export default function Page() {
         `${apiBase}/analyze` +
         `?ws50m_max_knots=${encodeURIComponent(crit.ws50mMax)}` +
         `&hmax_max_ft=${encodeURIComponent(crit.hmaxMax)}` +
-        `&tp_max_s=${encodeURIComponent(crit.tpMax)}` +
-        `&min_consecutive_points=${encodeURIComponent(crit.minConsecutive)}` +
         `&tz_offset=${encodeURIComponent(crit.tzOffset)}`;
 
       const res = await fetch(url, { method: "POST", body: form });
@@ -317,7 +315,7 @@ export default function Page() {
       <section className="criteriaRow">
         <div className="chip">
           <span className="chipIcon">〰</span>
-          Wind (Ws50m): <b>≤ {criteria.ws50mMax} kts</b>
+          Wind (Ws50m): <b>&lt; {criteria.ws50mMax} kts</b>
         </div>
         <div className="chip">
           <span className="chipIcon">≋</span>
@@ -387,7 +385,7 @@ export default function Page() {
           <div>
             <div className="bannerTitle">{allMeet ? "All Periods Meet Criteria" : "Some Periods Do Not Meet Criteria"}</div>
             <div className="bannerSub">
-              Based on Wind (Ws50m) ≤ {criteria.ws50mMax} kts and Sea (Hmax) ≤ {criteria.hmaxMax} ft
+              Based on Wind (Ws50m) &lt; {criteria.ws50mMax} kts, Sea (Hmax) ≤ {criteria.hmaxMax} ft, and Tp &lt; 5 s
             </div>
           </div>
         </section>
