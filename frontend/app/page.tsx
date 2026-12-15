@@ -67,7 +67,7 @@ function formatReason(criteria: Criteria, v: { ws50m?: number; hmax?: number; tp
   if (v.tp !== undefined && Number.isFinite(v.tp) && v.tp > criteria.tpMax) {
     parts.push(`Tp ${n1(v.tp)}>${criteria.tpMax}s`);
   }
-  if (v.ws50m !== undefined && Number.isFinite(v.ws50m) && v.ws50m > criteria.ws50mMax) {
+  if (v.ws50m !== undefined && Number.isFinite(v.ws50m) && v.ws50m >= criteria.ws50mMax) {
     parts.push(`Wind ${n1(v.ws50m)}>${criteria.ws50mMax}kts`);
   }
   return parts.length ? parts.join(", ") : "Within limits";
@@ -418,7 +418,7 @@ export default function Page() {
                 <tr key={i}>
                   <td className="mono">{r.day}</td>
                   <td className="mono">{r.date}</td>
-                  <td className={r.maxWind !== null && r.maxWind > criteria.ws50mMax ? "badNum" : "goodNum"}>{r.maxWind ?? "—"}</td>
+                  <td className={r.maxWind !== null && r.maxWind >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.maxWind ?? "—"}</td>
                   <td className={r.maxSea !== null && r.maxSea > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.maxSea ?? "—"}</td>
                   <td className={r.maxTp !== null && r.maxTp > criteria.tpMax ? "badNum" : "goodNum"}>{r.maxTp ?? "—"}</td>
                   <td>
@@ -463,7 +463,7 @@ export default function Page() {
                   <td className="mono">{r.time}</td>
                   <td className="mono">{r.day}</td>
                   <td className="mono">{r.dir}</td>
-                  <td className={r.ws50m !== null && r.ws50m > criteria.ws50mMax ? "badNum" : "goodNum"}>
+                  <td className={r.ws50m !== null && r.ws50m >= criteria.ws50mMax ? "badNum" : "goodNum"}>
                     {r.ws50m !== null ? n1(r.ws50m) : "—"}
                   </td>
                   <td className={r.hmax !== null && r.hmax > criteria.hmaxMax ? "badNum" : "goodNum"}>
