@@ -12,7 +12,7 @@ type Point = {
   failed: string[];
 };
 
-type Window = { start: string; end: string; count_points: number };
+type Window = { start: string; end: string | null; last_pass_time?: string; count_points: number };
 
 type Result = {
   count_points: number;
@@ -307,7 +307,7 @@ export default function Page() {
           </section>
 
           <section className="uploadPanel offshoreUpload">
-            <div className="uploadCopy"><div className="eyebrow">FORECAST INPUT</div><h2>{file ? "Forecast loaded" : "Analyze a StormGeo forecast"}</h2><p>{file ? file.name : "Import the latest PDF to calculate safe weather windows."}</p></div>
+            <div className="uploadCopy"><div className="eyebrow">FORECAST INPUT</div><h2>{file ? "Forecast loaded" : "Analyze a StormGeo forecast"}</h2><p>{file ? file.name : "Import the latest PDF to identify continuous operational periods."}</p></div>
             <label className="primaryUpload"><input type="file" accept="application/pdf" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} />{busy ? "ANALYZING FORECAST…" : file ? "REPLACE REPORT" : "＋  UPLOAD FORECAST PDF"}</label>
             {error && <pre className="errorBox">{error}</pre>}{busy && <div className="progressTrack"><span /></div>}
           </section>
@@ -319,14 +319,14 @@ export default function Page() {
           <section className="mobileStats offshoreStats">
             <article className="statCard locationStat"><span className="statLabel">FIELD / LOCATION</span><strong>{location}</strong><small>Forecast area</small></article>
             <article className="statCard"><span className="statLabel">TOTAL PERIODS</span><strong>{data?.count_points ?? "—"}</strong><small>Forecast samples</small></article>
-            <article className="statCard goodStat"><span className="statLabel">WORKABLE</span><strong>{data ? workableCount : "—"}</strong><small>{data && data.count_points ? Math.round((workableCount / data.count_points) * 100) : 0}% of periods</small></article>
+            <article className="statCard goodStat"><span className="statLabel">OPERATIONAL DAYS</span><strong>{data ? dailySummary.filter((r) => r.status === "SUITABLE").length : "—"}</strong><small>{data ? Math.round(dailySummary.filter((r) => r.status === "SUITABLE").length / Math.max(dailySummary.length,1) * 100) : 0}% of days</small></article>
             <article className="statCard badStat"><span className="statLabel">NOT WORKABLE</span><strong>{data ? notWorkableCount : "—"}</strong><small>Outside criteria</small></article>
           </section>
 
           <section className="contentPanel offshorePanel">
             <div className="panelHeading"><div><div className="eyebrow">CONTINUOUS OPERATION</div><h2>Next operational period</h2></div><span className="windowMark">GST · UTC+4</span></div>
-            {data?.next_window ? <div className="nextWindow"><div><span>NEXT OPERATIONAL PERIOD</span><strong>{ddmmFromISO(data.next_window.start)} · {hhmmFromISO(data.next_window.start)}</strong></div><div><span>UNTIL</span><strong>{ddmmFromISO(data.next_window.end)} · {hhmmFromISO(data.next_window.end)}</strong></div><div><span>VALID PERIODS</span><strong>{data.next_window.count_points}</strong></div></div> : <div className="windowEmpty">{data ? "No continuous operational period was identified in this forecast." : "Your next continuous period meeting all operating criteria will appear here after analysis."}</div>}
-            {data?.windows?.length ? <div className="windowList">{data.windows.slice(0,4).map((w,i)=><div className="windowRow" key={i}><span className="windowIndex">0{i+1}</span><div><strong>{ddmmFromISO(w.start)} · {hhmmFromISO(w.start)} — {ddmmFromISO(w.end)} · {hhmmFromISO(w.end)}</strong><small>{w.count_points} operational forecast periods</small></div><span className="windowTag">GO</span></div>)}</div> : null}
+            {data?.next_window ? <div className="nextWindow"><div><span>NEXT OPERATIONAL PERIOD</span><strong>{ddmmFromISO(data.next_window.start)} · {hhmmFromISO(data.next_window.start)}</strong></div><div><span>{data.next_window.end ? "UNTIL" : "LAST CONFIRMED"}</span><strong>{ddmmFromISO(data.next_window.end || data.next_window.last_pass_time || data.next_window.start)} · {hhmmFromISO(data.next_window.end || data.next_window.last_pass_time || data.next_window.start)}</strong></div><div><span>VALID PERIODS</span><strong>{data.next_window.count_points}</strong></div></div> : <div className="windowEmpty">{data ? "No continuous operational period was identified in this forecast." : "Your next continuous period meeting all operating criteria will appear here after analysis."}</div>}
+            {data?.windows?.length ? <div className="windowList">{data.windows.slice(0,4).map((w,i)=><div className="windowRow" key={i}><span className="windowIndex">0{i+1}</span><div><strong>{ddmmFromISO(w.start)} · {hhmmFromISO(w.start)} — {ddmmFromISO(w.end || w.last_pass_time || w.start)} · {hhmmFromISO(w.end || w.last_pass_time || w.start)}</strong><small>{w.count_points} operational forecast periods</small></div><span className="windowTag">GO</span></div>)}</div> : null}
           </section>
 
           <section className="contentPanel offshorePanel">
@@ -340,7 +340,7 @@ export default function Page() {
           <section className="subpageHero"><div className="eyebrow">STORMGEO FORECAST ANALYZER</div><h1>Analysis Result</h1><p>{file ? file.name : "Upload a StormGeo forecast PDF to begin analysis."}</p></section>
           <section className="analysisUpload"><label className="primaryUpload"><input type="file" accept="application/pdf" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} />{busy ? "ANALYZING…" : file ? "REPLACE FORECAST PDF" : "＋ UPLOAD FORECAST PDF"}</label>{error && <pre className="errorBox">{error}</pre>}</section>
           {data && <>
-            <section className="resultGaugePanel"><div className="gaugeRing" style={{"--progress": `${Math.round((workableCount / Math.max(data.count_points,1))*100)}%`} as React.CSSProperties}><div><strong>{Math.round((workableCount / Math.max(data.count_points,1))*100)}%</strong><b>{notWorkableCount === 0 ? "GO ✓" : "Operational status"}</b><small>Operational days</small></div></div></section>
+            <section className="resultGaugePanel"><div className="gaugeRing" style={{"--progress": `${Math.round(dailySummary.filter((r) => r.status === "SUITABLE").length / Math.max(dailySummary.length,1) * 100)}%`} as React.CSSProperties}><div><strong>{Math.round(dailySummary.filter((r) => r.status === "SUITABLE").length / Math.max(dailySummary.length,1) * 100)}%</strong><b>Operational days</b><small>{dailySummary.filter((r) => r.status === "SUITABLE").length} of {dailySummary.length} forecast days</small></div></div></section>
             
           </>}
           <div className="resultSegment"><button type="button" className={analysisView === "timeline" ? "selected" : ""} onClick={() => setAnalysisView("timeline")}>▦ Timeline</button><button type="button" className={analysisView === "summary" ? "selected" : ""} onClick={() => setAnalysisView("summary")}>▥ Summary</button><button type="button" className={analysisView === "details" ? "selected" : ""} onClick={() => setAnalysisView("details")}>▤ Details</button></div>
