@@ -376,3 +376,47 @@ body {
   box-shadow: 0 10px 22px rgba(37, 99, 235, 0.25);
   transform: translateY(-1px);
 }
+
+
+/* Mobile-first table handling: keep every column accessible instead of clipping it. */
+.tableScroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.dailyTableScroll .tbl { min-width: 760px; }
+.periodsTableScroll .tbl { min-width: 940px; }
+.tableScroll .tbl th,
+.tableScroll .tbl td {
+  white-space: nowrap;
+}
+.tableScroll .tbl td.reason {
+  white-space: normal;
+  min-width: 180px;
+}
+@media (max-width: 600px) {
+  .page { padding: 16px 12px 36px; }
+  .topbar { gap: 10px; align-items: flex-start; padding: 8px 2px 16px; }
+  .brand { min-width: 0; gap: 9px; }
+  .title { font-size: clamp(17px, 5vw, 21px); line-height: 1.15; }
+  .subtitle { font-size: 12px; }
+  .logo { flex: 0 0 40px; width: 40px; height: 40px; }
+  .ghostBtn { flex: 0 0 auto; padding: 9px 10px; font-size: 13px; }
+  .criteriaRow { gap: 8px; }
+  .chip { max-width: 100%; font-size: 14px; padding: 9px 10px; }
+  .dropzone { padding: 22px 12px; }
+  .dropTitle { font-size: 16px; line-height: 1.35; }
+  .dropHint { font-size: 12px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .card { min-width: 0; padding: 12px 10px; }
+  .cardValue { font-size: clamp(17px, 5vw, 21px); overflow-wrap: anywhere; }
+  .banner { padding: 13px 12px; }
+  .bannerTitle { font-size: 16px; }
+  .tableCard { border-radius: 14px; }
+  .tableHeader { padding: 13px 14px; font-size: 20px; }
+  .tbl th, .tbl td { padding: 12px 10px; }
+}
