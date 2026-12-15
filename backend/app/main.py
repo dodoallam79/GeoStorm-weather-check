@@ -6,24 +6,25 @@ from fastapi.middleware.cors import CORSMiddleware
 from .parser import parse_stormgeo_pdf
 from .rules import Thresholds, build_windows, evaluate_point
 
-app = FastAPI(title="GeoStorm Analysis API", version="2.0.0")
+app = FastAPI(title="GeoStorm Analysis API", version="2.1.0")
 
 cors_origins = [
     origin.strip()
-    for origin in os.getenv("CORS_ORIGINS", "*").split(",")
+    for origin in os.getenv("CORS_ORIGINS", "capacitor://localhost,https://localhost").split(",")
     if origin.strip()
 ]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if "*" in cors_origins else cors_origins,
-    allow_methods=["GET", "POST"],
+    allow_origins=cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
 
 @app.get("/health")
 def health():
-    return {"ok": True, "service": "GeoStorm Analysis API"}
+    return {"ok": True, "service": "GeoStorm Analysis API", "version": app.version}
 
 
 @app.post("/analyze")
@@ -45,8 +46,11 @@ async def analyze(
     if ws50m_max_knots <= 0 or hmax_max_ft <= 0:
         raise HTTPException(status_code=422, detail="Wind and Hmax limits must be positive.")
 
+    if tz_offset != "+04:00":
+        raise HTTPException(status_code=422, detail="GeoStorm reports are displayed in GST (UTC+04:00).")
+
     try:
-        raw_points = parse_stormgeo_pdf(pdf_bytes, tz_offset=tz_offset)
+        raw_points = parse_stormgeo_pdf(pdf_bytes, tz_offset="+04:00")
     except Exception as exc:
         raise HTTPException(status_code=422, detail="Unable to read this StormGeo PDF.") from exc
 
@@ -56,7 +60,7 @@ async def analyze(
             detail="No forecast rows were detected. The PDF layout may not be supported.",
         )
 
-    # Tp remains a fixed developer-controlled rule: Tp < 5 seconds.
+    # Fixed developer-controlled requirement: Tp < 5 seconds.
     thresholds = Thresholds(
         ws50m_max_knots=ws50m_max_knots,
         hmax_max_ft=hmax_max_ft,
