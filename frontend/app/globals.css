@@ -568,3 +568,92 @@ body { background: #07111f; }
   .statCard { padding:12px; }
   .dailyCard,.periodCard { padding:11px; }
 }
+
+
+/* Approved GeoStorm mobile reference: marine blue, cyan and safety yellow */
+.offshoreShell { max-width:760px; background:#03111f; color:#f1f7ff; }
+.offshoreTopbar { background:rgba(2,14,27,.96); border-bottom:1px solid rgba(65,190,230,.18); }
+.offshoreContent { padding:14px 16px 32px; }
+.offshoreShell .eyebrow { color:#00c8e8; }
+.offshoreShell .appLogo { background:linear-gradient(145deg,#0c83c8,#034c91); }
+.offshoreShell .appSubtitle { color:#b4c6d7; letter-spacing:0; font-size:12px; }
+.referenceHomeHero {
+  overflow:hidden; padding:14px; border:1px solid rgba(53,185,230,.26); border-radius:21px;
+  background:linear-gradient(180deg,#08253d 0%,#031625 62%,#05243a 100%);
+  box-shadow:0 16px 35px rgba(0,0,0,.3);
+}
+.referenceBrand { display:flex; align-items:center; gap:10px; }
+.referenceBrand .brandWave { width:54px; height:42px; display:grid; place-items:center; color:#00d7f2; font-size:39px; font-weight:900; text-shadow:0 0 16px #008bc9; }
+.referenceBrand strong { display:block; font-size:28px; line-height:1; font-style:italic; letter-spacing:-.7px; }
+.referenceBrand small { display:block; color:#d0dce8; font-size:12px; margin-top:4px; }
+.referenceForecast { margin:17px 0 0; padding-bottom:8px; border-bottom:1px solid rgba(0,207,236,.45); font-size:15px; color:#e7f2fc; }
+.referenceForecast b { color:#00d4ef; }
+.vesselScene { position:relative; height:205px; overflow:hidden; margin:0 -14px; background:linear-gradient(180deg,#0a3150 0%,#17628b 47%,#092e49 48%,#031827 100%); }
+.vesselScene:before { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 70% 15%,rgba(255,192,112,.55),transparent 27%),linear-gradient(180deg,transparent 46%,rgba(1,15,27,.45)); }
+.sceneSun { position:absolute; width:125px; height:70px; right:11%; top:25px; border-radius:50%; background:rgba(255,186,110,.35); filter:blur(20px); }
+.sceneHorizon { position:absolute; left:0; right:0; top:54%; height:1px; background:rgba(186,232,255,.4); }
+.vesselSvg { position:absolute; width:100%; height:100%; left:0; bottom:0; filter:drop-shadow(0 9px 7px rgba(0,0,0,.42)); }
+.homeActionGrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.homeAction { min-height:122px; padding:12px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:1px solid rgba(0,199,232,.25); border-radius:16px; color:#f2f8ff; background:linear-gradient(145deg,rgba(9,55,81,.95),rgba(4,29,48,.98)); text-align:center; cursor:pointer; }
+.homeAction>span { color:#00d5f0; font-size:27px; line-height:1; }
+.homeAction strong { font-size:16px; line-height:1.15; }
+.homeAction small { color:#b7c9d9; font-size:10px; }
+.analyzeAction { border-color:rgba(255,193,45,.85); box-shadow:inset 0 0 0 1px rgba(255,194,40,.24),0 0 17px rgba(255,185,25,.16); }
+.analyzeAction>span { color:#ffd12c; }
+.criteriaAction { background:linear-gradient(145deg,rgba(9,59,85,.95),rgba(3,28,46,.98)); }
+.insightsAction { grid-column:1/-1; min-height:83px; }
+.insightsAction>span { color:#00d5f0; }
+.homeCriteria { margin-top:11px; padding:11px; border:1px solid rgba(63,174,213,.25); border-radius:15px; background:rgba(4,25,42,.94); cursor:pointer; }
+.homeCriteria>strong { display:block; font-size:13px; margin-bottom:10px; }
+.homeCriteria>div { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.homeCriteria>div span { display:flex; flex-direction:column; gap:4px; padding:8px 6px; border-radius:11px; background:rgba(10,57,80,.8); color:#00d8f1; font-size:17px; }
+.homeCriteria b { color:#dbe9f5; font-size:10px; }
+.homeCriteria em { color:#d5f52d; font-size:12px; font-style:normal; font-weight:850; }
+.subpageHero { padding:12px 3px 17px; }
+.subpageHero h1 { margin:6px 0; font-size:27px; }
+.subpageHero p { margin:0; color:#9eb4c8; font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.analysisUpload { padding:0 0 12px; }
+.analysisUpload .primaryUpload { background:linear-gradient(100deg,#ffd22c,#f5a900); color:#061624; font-size:13px; min-height:48px; }
+.resultGaugePanel { display:flex; justify-content:center; padding:18px 10px 20px; margin-top:7px; border:1px solid rgba(42,161,213,.25); border-radius:18px; background:radial-gradient(circle at 50% 45%,rgba(0,131,194,.2),transparent 65%),#061b2d; }
+.gaugeRing { width:210px; height:210px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(#29ec47 var(--progress),#28435a 0); position:relative; }
+.gaugeRing:before { content:""; position:absolute; inset:13px; border-radius:50%; background:#061b2d; border:1px solid rgba(118,184,218,.16); }
+.gaugeRing>div { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.gaugeRing strong { font-size:42px; line-height:1; }
+.gaugeRing b { color:#29ec47; font-size:22px; }
+.gaugeRing small { color:#b6c8d8; font-size:11px; }
+.resultMetricGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:10px 0 14px; }
+.resultMetricGrid article { display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 5px; border:1px solid rgba(0,204,235,.25); border-radius:14px; background:linear-gradient(145deg,#0b314b,#061b2e); }
+.resultMetricGrid article>span { color:#00d7ef; font-size:25px; }
+.resultMetricGrid article>b { font-size:12px; }
+.resultMetricGrid article>strong { font-size:15px; }
+.resultMetricGrid small { color:#a9bece; font-size:9px; }
+.resultSegment { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; margin:14px 0 10px; border:1px solid rgba(57,162,205,.25); border-radius:13px; background:#071d30; }
+.resultSegment button { min-height:40px; border:0; border-radius:10px; background:transparent; color:#c5d4e2; font-size:11px; font-weight:750; }
+.resultSegment button.selected { background:linear-gradient(100deg,#ffd12a,#f5a900); color:#061624; }
+.offshorePanel { background:linear-gradient(145deg,#09243a,#061827); border-color:rgba(58,165,208,.2); }
+.offshorePanel .panelHeading { border-color:rgba(87,163,197,.18); }
+.offshorePanel .periodCard { background:rgba(5,28,46,.92); border-color:rgba(58,160,204,.17); }
+.offshorePanel .statusGood { color:#32f05b; background:rgba(27,215,62,.14); border-color:rgba(34,229,75,.3); }
+.offshorePanel .statusBad { color:#ff6973; background:rgba(201,39,52,.18); border-color:rgba(245,69,75,.3); }
+.summaryLine { display:grid; grid-template-columns:1fr auto auto auto; gap:9px; align-items:center; padding:12px 2px; border-bottom:1px solid rgba(106,163,194,.16); font-size:11px; }
+.summaryLine span { color:#b6c8d8; }
+.exportReport { width:100%; min-height:49px; margin:14px 0 22px; border:0; border-radius:13px; background:linear-gradient(100deg,#ffd12c,#f3a900); color:#081827; font-size:14px; font-weight:900; }
+.insightBar { display:grid; grid-template-columns:75px 1fr 45px; gap:9px; align-items:center; padding:12px 0; border-bottom:1px solid rgba(110,166,198,.14); font-size:10px; }
+.insightBar>span { color:#b9cbd9; }
+.insightBar>div { height:9px; border-radius:9px; background:#243b4d; overflow:hidden; }
+.insightBar i { display:block; height:100%; border-radius:9px; background:linear-gradient(90deg,#00b9dc,#32ed65); }
+.insightBar>b { color:#30e85a; text-align:right; }
+.offshoreNav { background:rgba(2,15,27,.97); border-top:1px solid rgba(69,171,211,.2); }
+.offshoreNav .navItem.active { color:#ffd12c; }
+.offshoreNav .navItem.active span { filter:drop-shadow(0 0 8px rgba(255,204,38,.6)); }
+@media(max-width:380px) {
+  .referenceBrand strong { font-size:24px; }
+  .vesselScene { height:170px; }
+  .homeAction { min-height:110px; }
+  .gaugeRing { width:185px; height:185px; }
+}
+@media print {
+  .appTopbar,.bottomNav,.analysisUpload,.resultSegment,.exportReport { display:none !important; }
+  .appShell { background:#fff !important; color:#111 !important; }
+  .contentPanel,.resultGaugePanel { break-inside:avoid; }
+}
