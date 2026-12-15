@@ -1,378 +1,107 @@
 :root { color-scheme: dark; }
-
 * { box-sizing: border-box; }
-
+html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
   background: radial-gradient(1200px 700px at 30% 20%, #1c3a78 0%, #0a1633 45%, #070f20 100%);
-  color: #e8efff;
+  color: #e8efff; min-height: 100vh;
 }
-
-.page {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 22px 18px 60px;
+button, input { font: inherit; }
+button { touch-action: manipulation; }
+.page { max-width: 1200px; margin: 0 auto; padding: 22px 18px 60px; }
+.topbar { display:flex; align-items:center; justify-content:space-between; padding:10px 6px 18px; gap:12px; }
+.brand { display:flex; align-items:center; gap:12px; min-width:0; }
+.logo { width:44px; height:44px; flex:0 0 44px; border-radius:12px; display:grid; place-items:center; font-size:22px; background:linear-gradient(180deg,#2f6bff,#1e44a8); box-shadow:0 12px 28px rgba(0,0,0,.25); }
+.title { font-weight:800; font-size:22px; letter-spacing:.2px; }
+.subtitle { opacity:.8; font-size:13px; margin-top:2px; }
+.ghostBtn { border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.06); color:#e8efff; padding:11px 14px; border-radius:12px; cursor:pointer; min-height:44px; }
+.ghostBtn:hover { background:rgba(255,255,255,.1); }
+.gear { margin-right:8px; }
+.criteriaRow { display:flex; gap:12px; flex-wrap:wrap; padding:4px 2px 16px; }
+.chip { display:inline-flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); box-shadow:0 10px 24px rgba(0,0,0,.18); font-size:14px; }
+.dropzone { border:2px dashed rgba(255,255,255,.18); background:rgba(255,255,255,.04); border-radius:18px; padding:28px 18px; margin:12px 0 18px; }
+.dropzone.dragOver { border-color:rgba(120,180,255,.7); background:rgba(120,180,255,.08); }
+.dropInner { text-align:center; }
+.uploadIcon { width:56px; height:56px; margin:0 auto 10px; border-radius:16px; display:grid; place-items:center; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); font-size:26px; }
+.dropTitle { font-size:18px; font-weight:800; }
+.dropHint { margin-top:6px; opacity:.75; font-size:13px; line-height:1.5; }
+.fileBtn { margin:16px auto 0; display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:12px 16px; border-radius:12px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); cursor:pointer; max-width:100%; min-height:46px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fileBtn input { position:absolute; width:1px; height:1px; opacity:0; }
+.smallNote { margin:10px 0 0; opacity:.8; font-size:13px; line-height:1.5; }
+.errorBox { margin:14px auto 0; max-width:920px; text-align:left; background:rgba(255,0,0,.1); border:1px solid rgba(255,0,0,.25); padding:10px 12px; border-radius:12px; white-space:pre-wrap; }
+.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:6px 0 16px; }
+.card { border-radius:16px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); padding:14px; min-width:0; }
+.cardLabel { opacity:.75; font-size:13px; }
+.cardValue { font-size:22px; font-weight:900; margin-top:8px; overflow-wrap:anywhere; }
+.cardGood { border-color:rgba(0,255,180,.25); background:rgba(0,255,180,.07); }
+.cardBad { border-color:rgba(255,80,120,.25); background:rgba(255,80,120,.07); }
+.banner { display:flex; gap:12px; align-items:flex-start; padding:16px; border-radius:18px; margin:8px 0 16px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05); }
+.bannerOk { border-color:rgba(0,255,180,.3); background:rgba(0,255,180,.08); }
+.bannerNo { border-color:rgba(255,80,120,.3); background:rgba(255,80,120,.08); }
+.bannerIcon { font-size:22px; line-height:1; margin-top:2px; }
+.bannerTitle { font-weight:900; font-size:18px; }
+.bannerSub { opacity:.8; margin-top:4px; font-size:13px; line-height:1.5; }
+.tableCard { border-radius:18px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14); overflow:hidden; }
+.tableGap { margin-top:14px; }
+.tableHeader { padding:14px 16px; font-size:19px; font-weight:900; border-bottom:1px solid rgba(255,255,255,.1); }
+.tableScroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.tbl { width:100%; min-width:720px; border-collapse:collapse; }
+.tbl th,.tbl td { padding:12px; border-bottom:1px solid rgba(255,255,255,.08); font-size:13px; text-align:left; white-space:nowrap; }
+.tbl th { opacity:.75; font-weight:800; }
+.mono { font-variant-numeric:tabular-nums; font-feature-settings:"tnum"; }
+.goodNum { color:rgba(0,255,180,.9); font-weight:800; }
+.badNum { color:rgba(255,80,120,.95); font-weight:800; }
+.pill { display:inline-block; padding:6px 10px; border-radius:999px; font-weight:900; font-size:12px; border:1px solid rgba(255,255,255,.14); }
+.pillOk { background:rgba(0,255,180,.12); border-color:rgba(0,255,180,.28); }
+.pillNo { background:rgba(255,80,120,.12); border-color:rgba(255,80,120,.28); }
+.pillOpen { background:rgba(255,190,50,.12); border-color:rgba(255,190,50,.3); }
+.reason { opacity:.85; white-space:normal !important; min-width:180px; }
+.emptyCell { opacity:.75; padding:18px 12px; }
+.criteriaCard { margin:16px 0 14px; padding:24px; border-radius:18px; border:1px solid rgba(255,255,255,.1); background:rgba(20,30,54,.55); box-shadow:0 18px 46px rgba(0,0,0,.35); backdrop-filter:blur(10px); }
+.criteriaHeader { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:800; margin-bottom:18px; }
+.criteriaIcon { width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; color:#93c5fd; }
+.criteriaInputs { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-bottom:12px; }
+.criteriaField { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.criteriaField label { font-size:14px; font-weight:700; color:rgba(255,255,255,.78); }
+.criteriaField input { height:50px; width:100%; padding:0 14px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.08); color:#f1f5f9; font-size:16px; font-weight:700; }
+.criteriaField input:focus { outline:2px solid rgba(96,165,250,.65); }
+.criteriaHint { opacity:.75; font-size:13px; margin:6px 0 16px; }
+.applyBtn { min-height:46px; padding:0 20px; border-radius:12px; border:1px solid rgba(59,130,246,.55); background:rgba(37,99,235,.85); color:white; font-size:15px; font-weight:800; cursor:pointer; }
+.applyBtn:hover { background:rgba(37,99,235,.95); }
+.reportActions { display:flex; justify-content:flex-end; padding:14px 0; }
+.appFooter { text-align:center; opacity:.55; font-size:12px; padding:24px 0 4px; }
+.windowNote { padding:0 16px 14px; }
+@media(max-width:760px) {
+  .page { padding:14px 12px 36px; }
+  .title { font-size:19px; }
+  .subtitle { font-size:12px; }
+  .cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .card { padding:12px; }
+  .cardValue { font-size:19px; }
+  .criteriaInputs { grid-template-columns:1fr; gap:14px; }
+  .criteriaCard { padding:18px 16px; }
+  .tableHeader { font-size:17px; }
+  .dropzone { padding:24px 14px; }
+  .chip { font-size:13px; }
 }
-
-/* Top bar */
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 6px 18px;
+@media(max-width:380px) {
+  .page { padding-left:9px; padding-right:9px; }
+  .cards { grid-template-columns:1fr 1fr; }
+  .cardValue { font-size:17px; }
+  .brand { gap:8px; }
+  .logo { width:38px; height:38px; flex-basis:38px; }
+  .ghostBtn { padding:9px 10px; }
 }
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.logo {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-size: 22px;
-  background: linear-gradient(180deg, #2f6bff, #1e44a8);
-  box-shadow: 0 12px 28px rgba(0,0,0,0.25);
-}
-/* ================================
-   Increase font size for tables
-================================ */
-
-/* Section title (Daily Summary / Periods) */
-.tableHeader {
-  font-size: 22px;      /* was smaller */
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  margin-bottom: 14px;
-}
-
-/* Table header row (DAY / DATE / etc.) */
-.tbl thead th {
-  font-size: 15px;
-  font-weight: 700;
-  padding: 14px 12px;
-}
-
-/* Table body rows */
-.tbl tbody td {
-  font-size: 16px;      /* increase main values */
-  padding: 14px 12px;
-}
-
-/* Status pill slightly larger */
-.pill {
-  font-size: 14px;
-  font-weight: 700;
-  padding: 6px 12px;
-}
-
-/* Reason column slightly emphasized */
-.reason {
-  font-size: 15px;
-}
-.title { font-weight: 800; font-size: 22px; letter-spacing: 0.2px; }
-.subtitle { opacity: 0.8; font-size: 13px; margin-top: 2px; }
-
-.ghostBtn{
-  border: 1px solid rgba(255,255,255,0.25);
-  background: rgba(255,255,255,0.06);
-  color: #e8efff;
-  padding: 10px 14px;
-  border-radius: 12px;
-  cursor: pointer;
-}
-.ghostBtn:hover { background: rgba(255,255,255,0.10); }
-.gear { margin-right: 8px; }
-
-/* Criteria chips */
-.criteriaRow {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 4px 2px 16px;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  border: 1px solid rgba(255,255,255,0.18);
-  background: rgba(255,255,255,0.06);
-  box-shadow: 0 10px 24px rgba(0,0,0,0.18);
-}
-.chipIcon { opacity: 0.9; }
-
-/* Drop zone */
-.dropzone{
-  border: 2px dashed rgba(255,255,255,0.18);
-  background: rgba(255,255,255,0.04);
-  border-radius: 18px;
-  padding: 28px 18px;
-  margin: 12px 0 18px;
-}
-.dropzone.dragOver{
-  border-color: rgba(120, 180, 255, 0.7);
-  background: rgba(120, 180, 255, 0.08);
-}
-.dropInner{
-  text-align: center;
-}
-.uploadIcon{
-  width: 56px;
-  height: 56px;
-  margin: 0 auto 10px;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.14);
-  font-size: 26px;
-}
-.dropTitle{
-  font-size: 18px;
-  font-weight: 800;
-}
-.dropHint{
-  margin-top: 6px;
-  opacity: 0.75;
-  font-size: 13px;
-}
-
-.fileBtn{
-  margin: 16px auto 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.18);
-  background: rgba(255,255,255,0.06);
-  cursor: pointer;
-  max-width: 85%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.fileBtn:hover { background: rgba(255,255,255,0.10); }
-.fileBtn input { display: none; }
-
-.smallNote { margin-top: 10px; opacity: 0.8; font-size: 13px; }
-.errorBox{
-  margin: 14px auto 0;
-  max-width: 920px;
-  text-align: left;
-  background: rgba(255,0,0,0.10);
-  border: 1px solid rgba(255,0,0,0.25);
-  padding: 10px 12px;
-  border-radius: 12px;
-  white-space: pre-wrap;
-}
-
-/* Cards */
-.cards{
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin: 6px 0 16px;
-}
-@media (max-width: 980px){
-  .cards{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.card{
-  border-radius: 16px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.16);
-  padding: 14px 14px;
-}
-.cardLabel{ opacity: 0.75; font-size: 13px; }
-.cardValue{ font-size: 22px; font-weight: 900; margin-top: 8px; }
-
-.cardGood{
-  border-color: rgba(0,255,180,0.25);
-  background: rgba(0,255,180,0.07);
-}
-.cardBad{
-  border-color: rgba(255,80,120,0.25);
-  background: rgba(255,80,120,0.07);
-}
-
-/* Banner */
-.banner{
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 16px 16px;
-  border-radius: 18px;
-  margin: 8px 0 16px;
-  border: 1px solid rgba(255,255,255,0.14);
-  background: rgba(255,255,255,0.05);
-}
-.bannerOk{
-  border-color: rgba(0,255,180,0.30);
-  background: rgba(0,255,180,0.08);
-}
-.bannerNo{
-  border-color: rgba(255,80,120,0.30);
-  background: rgba(255,80,120,0.08);
-}
-.bannerIcon{ font-size: 22px; line-height: 1; margin-top: 2px; }
-.bannerTitle{ font-weight: 900; font-size: 18px; }
-.bannerSub{ opacity: 0.8; margin-top: 4px; font-size: 13px; }
-
-/* Table */
-.tableCard{
-  border-radius: 18px;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.14);
-  overflow: hidden;
-}
-.tableHeader{
-  padding: 14px 16px;
-  font-weight: 900;
-  border-bottom: 1px solid rgba(255,255,255,0.10);
-}
-
-.tbl{
-  width: 100%;
-  border-collapse: collapse;
-}
-.tbl th, .tbl td{
-  padding: 12px 12px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  font-size: 13px;
-}
-.tbl th{
-  text-align: left;
-  opacity: 0.75;
-  font-weight: 800;
-}
-.mono{ font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
-
-.goodNum{ color: rgba(0,255,180,0.9); font-weight: 800; }
-.badNum{ color: rgba(255,80,120,0.95); font-weight: 800; }
-
-.pill{
-  display: inline-block;
-  padding: 6px 10px;
-  border-radius: 999px;
-  font-weight: 900;
-  font-size: 12px;
-  border: 1px solid rgba(255,255,255,0.14);
-}
-.pillOk{
-  background: rgba(0,255,180,0.12);
-  border-color: rgba(0,255,180,0.28);
-}
-.pillNo{
-  background: rgba(255,80,120,0.12);
-  border-color: rgba(255,80,120,0.28);
-}
-.reason{ opacity: 0.85; }
-.emptyCell{ opacity: 0.75; padding: 18px 12px; }
-/* =========================================================
-   Criteria card — MATCH screenshot layout + sizing
-   (Requires page.tsx classes: criteriaCard/criteriaHeader/criteriaInputs/criteriaField/applyBtn)
-========================================================= */
-
-.criteriaCard {
-  margin: 16px 0 14px;
-  padding: 26px 26px 22px;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  background: rgba(20, 30, 54, 0.55);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(10px);
-}
-
-.criteriaHeader {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 22px;
-  font-weight: 800;
-  color: #eaf2ff;
-  margin-bottom: 18px;
-}
-
-.criteriaIcon {
-  display: inline-flex;
-  width: 28px;
-  height: 28px;
-  align-items: center;
-  justify-content: center;
-  color: #93c5fd;
-  opacity: 0.95;
-}
-
-.criteriaInputs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
-  margin-bottom: 18px;
-}
-
-@media (max-width: 900px) {
-  .criteriaInputs {
-    grid-template-columns: 1fr;
-  }
-}
-
-.criteriaField {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.criteriaField label {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.criteriaField input {
-  height: 52px;                 
-  width: 100%;
-  padding: 0 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.08);
-  color: #f1f5f9;
-  font-size: 16px;
-  font-weight: 700;
-  outline: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.criteriaField input:focus {
-  border-color: rgba(96, 165, 250, 0.65);
-  background: rgba(96, 165, 250, 0.10);
-}
-
-.applyBtn {
-  height: 48px;
-  padding: 0 22px;
-  border-radius: 12px;
-  border: 1px solid rgba(59, 130, 246, 0.55);
-  background: rgba(37, 99, 235, 0.85);
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 800;
-  cursor: pointer;
-  width: 190px;                 /* button size like screenshot */
-}
-
-.applyBtn:hover {
-  background: rgba(37, 99, 235, 0.95);
-  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.25);
-  transform: translateY(-1px);
+@media print {
+  :root { color-scheme:light; }
+  body { background:white !important; color:#111 !important; }
+  .page { max-width:none; padding:0; }
+  .ghostBtn,.criteriaRow,.dropzone,.reportActions,.appFooter { display:none !important; }
+  .card,.banner,.tableCard { background:white !important; color:#111 !important; border:1px solid #bbb !important; break-inside:avoid; }
+  .tbl th,.tbl td { color:#111 !important; border-color:#ddd !important; }
+  .tableScroll { overflow:visible; }
+  .tbl { min-width:0; font-size:9px; }
+  .tbl th,.tbl td { padding:5px; font-size:9px; }
+  .tableCard { margin-top:10px; }
+  @page { size:A4 landscape; margin:10mm; }
 }
