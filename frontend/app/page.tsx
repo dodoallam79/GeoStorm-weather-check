@@ -263,7 +263,7 @@ export default function Page() {
   return (
     <main className="appShell">
       <header className="appTopbar">
-        <div className="appBrand"><div className="appLogo">≋</div><div><div className="appName">GeoStorm</div><div className="appSubtitle">Marine Weather Operations</div></div></div>
+        <div className="appBrand"><div className="appLogo">≋</div><div><div className="appName">GeoStrom analysis</div><div className="appSubtitle">Marine Weather Operations</div></div></div>
         <div className={busy ? "connectionState isBusy" : "connectionState"}><span className="connectionDot" />{busy ? "Analyzing" : "Ready"}</div>
       </header>
       <div className="appContent">
