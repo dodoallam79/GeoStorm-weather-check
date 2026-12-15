@@ -12,13 +12,15 @@ type Point = {
   failed: string[];
 };
 
-type Window = { start: string; end: string; count_points: number };
+type Window = { start: string; end: string | null; last_pass_time?: string; is_open?: boolean; duration_hours?: number | null; observed_span_hours?: number; count_points: number; end_is_exclusive?: boolean };
 
 type Result = {
   count_points: number;
   now: Point;
   next_window: Window | null;
   windows: Window[];
+  total_closed_workable_hours?: number;
+  open_workable_windows?: number;
   points: Point[];
   note?: string;
 };
@@ -39,21 +41,18 @@ const DEFAULT_CRITERIA: Criteria = {
   tzOffset: "+04:00",
 };
 
+const GST_FORMAT = { timeZone: "Asia/Dubai" } as const;
 function dayNameFromISO(iso: string) {
-  const d = new Date(iso);
-  return d.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase();
+  return new Intl.DateTimeFormat("en-US", { ...GST_FORMAT, weekday: "short" }).format(new Date(iso)).toUpperCase();
 }
 function ddmmFromISO(iso: string) {
-  const d = new Date(iso);
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  return `${dd}/${mm}`;
+  return new Intl.DateTimeFormat("en-GB", { ...GST_FORMAT, day: "2-digit", month: "2-digit" }).format(new Date(iso));
 }
 function hhmmFromISO(iso: string) {
-  const d = new Date(iso);
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
-  return `${hh}:${mm}`;
+  return new Intl.DateTimeFormat("en-GB", { ...GST_FORMAT, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+}
+function dateTimeFromISO(iso: string) {
+  return new Intl.DateTimeFormat("en-GB", { ...GST_FORMAT, day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
 }
 function n1(x: number) {
   return Number.isFinite(x) ? Number(x.toFixed(1)) : x;
@@ -388,6 +387,40 @@ export default function Page() {
               Based on Wind (Ws50m) &lt; {criteria.ws50mMax} kts, Sea (Hmax) ≤ {criteria.hmaxMax} ft, and Tp &lt; 5 s
             </div>
           </div>
+        </section>
+      )}
+
+      {/* Workable windows */}
+      {data && (
+        <section className="tableCard" style={{ marginTop: 14 }}>
+          <div className="tableHeader">Workable Windows (GST)</div>
+          <div className="cards">
+            <div className="card">
+              <div className="cardLabel">Confirmed Workable Hours</div>
+              <div className="cardValue">{data.total_closed_workable_hours ?? 0} h</div>
+            </div>
+            <div className="card">
+              <div className="cardLabel">Open Workable Windows</div>
+              <div className="cardValue">{data.open_workable_windows ?? 0}</div>
+            </div>
+          </div>
+          <table className="tbl">
+            <thead><tr><th>START (GST)</th><th>END BOUNDARY (GST)</th><th>DURATION</th><th>POINTS</th><th>STATUS</th></tr></thead>
+            <tbody>
+              {data.windows.length === 0 ? (
+                <tr><td colSpan={5} className="emptyCell">No workable windows found.</td></tr>
+              ) : data.windows.map((w, i) => (
+                <tr key={i}>
+                  <td className="mono">{dateTimeFromISO(w.start)}</td>
+                  <td className="mono">{w.end ? dateTimeFromISO(w.end) : "Forecast end (open)"}</td>
+                  <td>{w.is_open ? "Not confirmed" : `${w.duration_hours ?? 0} h`}</td>
+                  <td>{w.count_points}</td>
+                  <td><span className={`pill ${w.is_open ? "pillOk" : "pillOk"}`}>{w.is_open ? "OPEN" : "CLOSED"}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="smallNote">Closed-window end times are exclusive and mark the first forecast point that fails a criterion. Open windows have no confirmed final duration.</p>
         </section>
       )}
 
