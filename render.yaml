@@ -7,4 +7,4 @@ services:
     healthCheckPath: /health
     envVars:
       - key: CORS_ORIGINS
-        value: https://localhost,capacitor://localhost,http://localhost:3000,https://geo-storm-weather-check.vercel.app
+        value: capacitor://localhost,https://localhost,http://localhost:3000,https://geo-storm-weather-check.vercel.app
