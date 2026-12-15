@@ -275,22 +275,7 @@ export default function Page() {
             <div className="referenceForecast"><b>／ StormGeo</b> Forecast Analyzer</div>
             <div className="vesselScene" aria-label="Offshore support vessel illustration">
               <div className="sceneSun"></div><div className="sceneHorizon"></div>
-              <svg viewBox="0 0 620 250" role="img" aria-label="Offshore support vessel" className="vesselSvg">
-                <path d="M34 168 L575 168 L535 213 L112 213 Q63 202 34 168Z" fill="#073d68" stroke="#36bce8" strokeWidth="3"/>
-                <path d="M75 165 L130 139 L180 139 L180 165Z" fill="#e4a72f" stroke="#f4cf62" strokeWidth="3"/>
-                <path d="M145 139 L162 95 L175 95 L190 139" fill="none" stroke="#f5c34e" strokeWidth="8"/>
-                <path d="M175 164 L215 116 L274 116 L305 164Z" fill="#0c5b91" stroke="#8bd7ed" strokeWidth="2"/>
-                <rect x="225" y="84" width="68" height="33" rx="3" fill="#dce9f2"/><rect x="239" y="58" width="44" height="26" fill="#eaf3f7"/>
-                <rect x="246" y="42" width="5" height="16" fill="#eaf3f7"/><path d="M248 42 L260 23 L263 42" fill="none" stroke="#eaf3f7" strokeWidth="3"/>
-                <rect x="301" y="130" width="185" height="34" fill="#07508a"/><path d="M318 130 L336 101 L455 101 L486 130Z" fill="#0e6da6"/>
-                <rect x="349" y="78" width="92" height="23" fill="#e6eef3"/><rect x="364" y="58" width="62" height="20" fill="#f4f7f8"/>
-                <path d="M355 58 V34 H360 V58 M355 36 L385 20" stroke="#e9f1f6" strokeWidth="4" fill="none"/>
-                <g fill="#173d5a"><rect x="235" y="91" width="12" height="9"/><rect x="253" y="91" width="12" height="9"/><rect x="271" y="91" width="12" height="9"/><rect x="366" y="64" width="13" height="10"/><rect x="385" y="64" width="13" height="10"/><rect x="404" y="64" width="13" height="10"/></g>
-                <text x="405" y="153" fill="#ffffff" fontSize="16" fontWeight="800" textAnchor="middle">ADNOC</text>
-                <path d="M18 220 Q70 205 120 221 T220 221 T320 221 T420 221 T520 221 T620 221" stroke="#32bde7" strokeWidth="5" fill="none" opacity=".85"/>
-                <path d="M0 236 Q50 224 100 236 T200 236 T300 236 T400 236 T500 236 T620 236" stroke="#a6eaff" strokeWidth="2" fill="none" opacity=".7"/>
-              </svg>
-            </div>
+              <img src="/adnoc-s03.jpg" alt="ADNOC S03 offshore support vessel" className="vesselPhoto" />            </div>
             <div className="homeActionGrid">
               <button type="button" className="homeAction analyzeAction" onClick={() => setActiveTab("analyze")}><span>▤</span><strong>Analyze<br/>Forecast</strong><small>Upload StormGeo PDF</small></button>
               <button type="button" className="homeAction criteriaAction" onClick={() => setActiveTab("settings")}><span>☷</span><strong>Criteria</strong><small>Set Wind &amp; Wave Limits</small></button>
