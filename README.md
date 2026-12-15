@@ -12,31 +12,35 @@ GeoStorm analyzes StormGeo forecast PDFs against operational weather criteria.
 - Display timezone: GST / Asia-Dubai.
 
 ## Architecture
-- `frontend/`: Next.js interface, statically exported and packaged with Capacitor for Android and iOS.
-- `backend/`: FastAPI + pdfplumber analysis service. The phone uploads PDFs to this service over HTTPS.
-- Internet is required for file upload and analysis. The analysis engine is hosted remotely, not embedded in the phone binary.
+- `frontend/`: English-only Next.js interface packaged as a native Android/iOS app with Capacitor.
+- `backend/`: FastAPI + pdfplumber analysis service. The phone uploads PDF files to this service over HTTPS.
+- Internet is required for upload and analysis; the analysis engine is hosted remotely.
 
 ## Backend
-Run from `backend`:
+From `backend/`:
 ```bash
 pip install -r requirements.txt
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 pytest -q
 ```
 
-## Mobile frontend
-1. Copy `.env.production.example` to `.env.production` and set `NEXT_PUBLIC_API_BASE` to the deployed FastAPI HTTPS origin.
-2. From `frontend/`:
+## Mobile build
+1. Deploy the backend and obtain its stable HTTPS origin.
+2. Copy `frontend/.env.production.example` to `frontend/.env.production` and set `NEXT_PUBLIC_API_BASE` to that origin.
+3. From `frontend/`:
 ```bash
 npm ci
 npm run build
-npm run cap:add:android   # once
-npm run cap:add:ios       # once, on macOS
-npm run cap:sync
-npm run cap:open:android
-npm run cap:open:ios
+npx cap add android
+npx cap add ios
+npx cap sync
+npx cap open android
+npx cap open ios
 ```
-Android builds require Android Studio and the Android SDK. iOS builds require macOS and Xcode. App Store distribution additionally requires Apple Developer signing.
+Android requires Android Studio and the Android SDK. iOS requires macOS and Xcode. App Store distribution requires Apple Developer signing.
 
-## Deployment
-Deploy `backend/` as a Docker web service and configure `CORS_ORIGINS` to the exact frontend/app origins. The mobile app must use a stable HTTPS API URL. Do not use the ephemeral filesystem for persistent user history; add a managed database before enabling cross-device history.
+## Backend deployment
+The repository includes `render.yaml` for deploying the FastAPI Docker service. Confirm the generated service URL and set `CORS_ORIGINS` in Render to the exact Capacitor origins. Do not use wildcard origins in production.
+
+## Deployment limitation
+The repository does not contain mobile signing credentials or a configured managed database. Do not enable shared cross-device analysis history until a persistent database is configured.
