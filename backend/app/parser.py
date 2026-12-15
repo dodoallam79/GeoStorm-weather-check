@@ -71,13 +71,12 @@ def parse_stormgeo_pdf(pdf_bytes: bytes, tz_offset: str = "+04:00") -> List[Dict
             ws10, wg10, ws50, wg50, hs, hmax, tz, tp = map(
                 float, numeric_tokens[:8]
             )
-            # Validate the date instead of silently constructing impossible dates.
             timestamp = datetime(year, month, day, hour)
         except (ValueError, TypeError):
             continue
 
         points.append({
-            "time": timestamp.isoformat() + ":00" + tz_offset,
+            "time": timestamp.isoformat() + tz_offset,
             "dir": wind_direction,
             "ws10_knots": ws10,
             "wg10_knots": wg10,
