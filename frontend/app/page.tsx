@@ -90,8 +90,6 @@ export default function Page() {
 
   const [criteria, setCriteria] = useState<Criteria>(DEFAULT_CRITERIA);
 
-  // Inline criteria panel (like screenshot)
-  const [showCriteriaPanel, setShowCriteriaPanel] = useState(false);
   const panelRef = useRef<HTMLElement | null>(null);
 
   // Draft inputs (only wind + sea shown like screenshot)
@@ -177,13 +175,6 @@ export default function Page() {
     if (!f) return;
     setFile(f);
     void analyze(f, criteria);
-  }
-
-  function toggleCriteriaPanel() {
-    setShowCriteriaPanel((v) => !v);
-    setTimeout(() => {
-      panelRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
-    }, 0);
   }
 
   function applyChanges() {
