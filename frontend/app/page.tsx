@@ -12,15 +12,13 @@ type Point = {
   failed: string[];
 };
 
-type Window = { start: string; end: string | null; last_pass_time?: string; is_open?: boolean; duration_hours?: number | null; observed_span_hours?: number; count_points: number; end_is_exclusive?: boolean };
+type Window = { start: string; end: string; count_points: number };
 
 type Result = {
   count_points: number;
   now: Point;
   next_window: Window | null;
   windows: Window[];
-  total_closed_workable_hours?: number;
-  open_workable_windows?: number;
   points: Point[];
   note?: string;
 };
@@ -41,18 +39,21 @@ const DEFAULT_CRITERIA: Criteria = {
   tzOffset: "+04:00",
 };
 
-const GST_FORMAT = { timeZone: "Asia/Dubai" } as const;
 function dayNameFromISO(iso: string) {
-  return new Intl.DateTimeFormat("en-US", { ...GST_FORMAT, weekday: "short" }).format(new Date(iso)).toUpperCase();
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase();
 }
 function ddmmFromISO(iso: string) {
-  return new Intl.DateTimeFormat("en-GB", { ...GST_FORMAT, day: "2-digit", month: "2-digit" }).format(new Date(iso));
+  const d = new Date(iso);
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  return `${dd}/${mm}`;
 }
 function hhmmFromISO(iso: string) {
-  return new Intl.DateTimeFormat("en-GB", { ...GST_FORMAT, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
-}
-function dateTimeFromISO(iso: string) {
-  return new Intl.DateTimeFormat("en-GB", { ...GST_FORMAT, day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+  const d = new Date(iso);
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${hh}:${mm}`;
 }
 function n1(x: number) {
   return Number.isFinite(x) ? Number(x.toFixed(1)) : x;
@@ -66,7 +67,7 @@ function formatReason(criteria: Criteria, v: { ws50m?: number; hmax?: number; tp
   if (v.tp !== undefined && Number.isFinite(v.tp) && v.tp > criteria.tpMax) {
     parts.push(`Tp ${n1(v.tp)}>${criteria.tpMax}s`);
   }
-  if (v.ws50m !== undefined && Number.isFinite(v.ws50m) && v.ws50m >= criteria.ws50mMax) {
+  if (v.ws50m !== undefined && Number.isFinite(v.ws50m) && v.ws50m > criteria.ws50mMax) {
     parts.push(`Wind ${n1(v.ws50m)}>${criteria.ws50mMax}kts`);
   }
   return parts.length ? parts.join(", ") : "Within limits";
@@ -139,7 +140,7 @@ export default function Page() {
     setError(null);
     setBusy(true);
     try {
-      if (!apiBase) throw new Error("The analysis service is not configured. Please contact the GeoStorm administrator.");
+      if (!apiBase) throw new Error("Missing NEXT_PUBLIC_API_BASE in Vercel environment variables.");
 
       const form = new FormData();
       form.append("file", selectedFile);
@@ -148,6 +149,8 @@ export default function Page() {
         `${apiBase}/analyze` +
         `?ws50m_max_knots=${encodeURIComponent(crit.ws50mMax)}` +
         `&hmax_max_ft=${encodeURIComponent(crit.hmaxMax)}` +
+        `&tp_max_s=${encodeURIComponent(crit.tpMax)}` +
+        `&min_consecutive_points=${encodeURIComponent(crit.minConsecutive)}` +
         `&tz_offset=${encodeURIComponent(crit.tzOffset)}`;
 
       const res = await fetch(url, { method: "POST", body: form });
@@ -314,7 +317,7 @@ export default function Page() {
       <section className="criteriaRow">
         <div className="chip">
           <span className="chipIcon">〰</span>
-          Wind (Ws50m): <b>&lt; {criteria.ws50mMax} kts</b>
+          Wind (Ws50m): <b>≤ {criteria.ws50mMax} kts</b>
         </div>
         <div className="chip">
           <span className="chipIcon">≋</span>
@@ -384,43 +387,9 @@ export default function Page() {
           <div>
             <div className="bannerTitle">{allMeet ? "All Periods Meet Criteria" : "Some Periods Do Not Meet Criteria"}</div>
             <div className="bannerSub">
-              Based on Wind (Ws50m) &lt; {criteria.ws50mMax} kts, Sea (Hmax) ≤ {criteria.hmaxMax} ft, and Tp &lt; 5 s
+              Based on Wind (Ws50m) ≤ {criteria.ws50mMax} kts and Sea (Hmax) ≤ {criteria.hmaxMax} ft
             </div>
           </div>
-        </section>
-      )}
-
-      {/* Workable windows */}
-      {data && (
-        <section className="tableCard" style={{ marginTop: 14 }}>
-          <div className="tableHeader">Workable Windows (GST)</div>
-          <div className="cards">
-            <div className="card">
-              <div className="cardLabel">Confirmed Workable Hours</div>
-              <div className="cardValue">{data.total_closed_workable_hours ?? 0} h</div>
-            </div>
-            <div className="card">
-              <div className="cardLabel">Open Workable Windows</div>
-              <div className="cardValue">{data.open_workable_windows ?? 0}</div>
-            </div>
-          </div>
-          <table className="tbl">
-            <thead><tr><th>START (GST)</th><th>END BOUNDARY (GST)</th><th>DURATION</th><th>POINTS</th><th>STATUS</th></tr></thead>
-            <tbody>
-              {data.windows.length === 0 ? (
-                <tr><td colSpan={5} className="emptyCell">No workable windows found.</td></tr>
-              ) : data.windows.map((w, i) => (
-                <tr key={i}>
-                  <td className="mono">{dateTimeFromISO(w.start)}</td>
-                  <td className="mono">{w.end ? dateTimeFromISO(w.end) : "Forecast end (open)"}</td>
-                  <td>{w.is_open ? "Not confirmed" : `${w.duration_hours ?? 0} h`}</td>
-                  <td>{w.count_points}</td>
-                  <td><span className={`pill ${w.is_open ? "pillOk" : "pillOk"}`}>{w.is_open ? "OPEN" : "CLOSED"}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="smallNote">Closed-window end times are exclusive and mark the first forecast point that fails a criterion. Open windows have no confirmed final duration.</p>
         </section>
       )}
 
@@ -451,7 +420,7 @@ export default function Page() {
                 <tr key={i}>
                   <td className="mono">{r.day}</td>
                   <td className="mono">{r.date}</td>
-                  <td className={r.maxWind !== null && r.maxWind >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.maxWind ?? "—"}</td>
+                  <td className={r.maxWind !== null && r.maxWind > criteria.ws50mMax ? "badNum" : "goodNum"}>{r.maxWind ?? "—"}</td>
                   <td className={r.maxSea !== null && r.maxSea > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.maxSea ?? "—"}</td>
                   <td className={r.maxTp !== null && r.maxTp > criteria.tpMax ? "badNum" : "goodNum"}>{r.maxTp ?? "—"}</td>
                   <td>
@@ -496,7 +465,7 @@ export default function Page() {
                   <td className="mono">{r.time}</td>
                   <td className="mono">{r.day}</td>
                   <td className="mono">{r.dir}</td>
-                  <td className={r.ws50m !== null && r.ws50m >= criteria.ws50mMax ? "badNum" : "goodNum"}>
+                  <td className={r.ws50m !== null && r.ws50m > criteria.ws50mMax ? "badNum" : "goodNum"}>
                     {r.ws50m !== null ? n1(r.ws50m) : "—"}
                   </td>
                   <td className={r.hmax !== null && r.hmax > criteria.hmaxMax ? "badNum" : "goodNum"}>
