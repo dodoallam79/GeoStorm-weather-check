@@ -1,97 +1,84 @@
 import re
-from typing import List, Dict, Any
-import pdfplumber
-from io import BytesIO
 from datetime import datetime
+from io import BytesIO
+from typing import Any, Dict, List
+
+import pdfplumber
 
 NUM_RE = re.compile(r"^-?\d+(\.\d+)?$")
 
+
 def _extract_year(all_text: str) -> int:
-    # Try to find a year in the report (e.g., "18.02.2026")
-    m = re.search(r"\b(\d{2})\.(\d{2})\.(\d{4})\b", all_text)
-    if m:
-        return int(m.group(3))
+    """Extract the forecast year from the StormGeo issue header when present."""
+    issued = re.search(
+        r"forecast\s+issued\s+at\s+\d{1,2}\s+[A-Za-z]{3}\s+(\d{2,4})",
+        all_text,
+        re.IGNORECASE,
+    )
+    if issued:
+        token = issued.group(1)
+        year = int(token)
+        return year + 2000 if len(token) == 2 else year
+
+    numeric = re.search(r"\b\d{2}\.\d{2}\.(\d{4})\b", all_text)
+    if numeric:
+        return int(numeric.group(1))
+
+    named = re.search(r"\b\d{1,2}\s+[A-Za-z]{3}\s+(\d{2,4})\b", all_text)
+    if named:
+        token = named.group(1)
+        year = int(token)
+        return year + 2000 if len(token) == 2 else year
+
     return datetime.utcnow().year
+
 
 def parse_stormgeo_pdf(pdf_bytes: bytes, tz_offset: str = "+04:00") -> List[Dict[str, Any]]:
     """
-    Parses StormGeo table rows like:
-      18/02 03 ● NNW 9 11 10 13 1.3 2.0 2.5 5.0 ...
-    Maps the first 8 numeric columns after Dir to:
-      Ws10m, Wg10m, Ws50m, Wg50m, Hs, Hmax, Tz, Tp
+    Parse StormGeo rows and map the first eight numeric columns after wind
+    direction to Ws10m, Wg10m, Ws50m, Wg50m, Hs, Hmax, Tz and Tp.
     """
     points: List[Dict[str, Any]] = []
-
     with pdfplumber.open(BytesIO(pdf_bytes)) as pdf:
-        all_text = "\n".join([(p.extract_text() or "") for p in pdf.pages])
+        all_text = "\n".join(page.extract_text() or "" for page in pdf.pages)
 
     year = _extract_year(all_text)
-
     for line in all_text.splitlines():
-        line = line.strip()
-        if not line:
+        tokens = line.strip().split()
+        if len(tokens) < 10:
+            continue
+        if not re.match(r"^\d{2}/\d{2}$", tokens[0]):
+            continue
+        if not re.match(r"^\d{2}$", tokens[1]):
             continue
 
-        # Identify data rows starting with dd/mm and hour (StormGeo format in your PDF)
-        toks = line.split()
-        if len(toks) < 10:
+        day, month = map(int, tokens[0].split("/"))
+        hour = int(tokens[1])
+        direction_index = 3
+        if tokens[2] != "●" and re.match(r"^[A-Z]{1,3}$", tokens[2]):
+            direction_index = 2
+        if direction_index >= len(tokens):
             continue
 
-        if not re.match(r"^\d{2}/\d{2}$", toks[0]):  # dd/mm
-            continue
-        if not re.match(r"^\d{2}$", toks[1]):        # hour (03, 04, 16, ...)
-            continue
-
-        dd = int(toks[0].split("/")[0])
-        mm = int(toks[0].split("/")[1])
-        hh = int(toks[1])
-        mi = 0
-
-        # tokens usually: [dd/mm, HH, ●, DIR, ...numbers...]
-        # sometimes conf may be a dot/bullet or "●"
-        # find the direction token: first token after the "conf" marker
-        # simplest: assume direction is toks[3], but make it robust:
-        dir_idx = 3
-        if toks[2] != "●" and re.match(r"^[A-Z]{1,3}$", toks[2]):
-            # If bullet missing and direction is in position 2
-            dir_idx = 2
-
-        if dir_idx >= len(toks):
-            continue
-
-        wind_dir = toks[dir_idx]
-
-        # Numeric values start after direction
-        num_tokens = []
-        for t in toks[dir_idx + 1:]:
-            if NUM_RE.match(t):
-                num_tokens.append(t)
-            else:
-                # stop at first non-number after numeric block
-                # (the table continues with more sections, but we only need first block)
-                pass
-
-        # We need at least 8 values: Ws10 Wg10 Ws50 Wg50 Hs Hmax Tz Tp
-        if len(num_tokens) < 8:
+        wind_direction = tokens[direction_index]
+        numeric_tokens = [
+            token for token in tokens[direction_index + 1:] if NUM_RE.match(token)
+        ]
+        if len(numeric_tokens) < 8:
             continue
 
         try:
-            ws10 = float(num_tokens[0])
-            wg10 = float(num_tokens[1])
-            ws50 = float(num_tokens[2])
-            wg50 = float(num_tokens[3])
-            hs = float(num_tokens[4])
-            hmax = float(num_tokens[5])
-            tz = float(num_tokens[6])
-            tp = float(num_tokens[7])
-        except:
+            ws10, wg10, ws50, wg50, hs, hmax, tz, tp = map(
+                float, numeric_tokens[:8]
+            )
+            # Validate the date instead of silently constructing impossible dates.
+            timestamp = datetime(year, month, day, hour)
+        except (ValueError, TypeError):
             continue
 
-        time_iso = f"{year:04d}-{mm:02d}-{dd:02d}T{hh:02d}:{mi:02d}:00{tz_offset}"
-
         points.append({
-            "time": time_iso,
-            "dir": wind_dir,
+            "time": timestamp.isoformat() + ":00" + tz_offset,
+            "dir": wind_direction,
             "ws10_knots": ws10,
             "wg10_knots": wg10,
             "ws50m_knots": ws50,
@@ -102,5 +89,5 @@ def parse_stormgeo_pdf(pdf_bytes: bytes, tz_offset: str = "+04:00") -> List[Dict
             "tp_s": tp,
         })
 
-    points.sort(key=lambda x: x["time"])
+    points.sort(key=lambda point: point["time"])
     return points
