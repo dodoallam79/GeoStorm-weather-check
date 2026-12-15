@@ -264,7 +264,7 @@ export default function Page() {
   return (
     <main className="appShell offshoreShell">
       <header className="appTopbar offshoreTopbar">
-        <div className="appBrand"><div className="appLogo">≋</div><div><div className="appName">GeoStrom analysis</div><div className="appSubtitle">OFFSHORE INTELLIGENCE</div></div></div>
+        <div className="appBrand"><div className="appLogo">≋</div><div><div className="appName">GeoStorm criteria analysis</div><div className="appSubtitle">OFFSHORE INTELLIGENCE</div></div></div>
         <div className={busy ? "connectionState isBusy" : "connectionState"}><span className="connectionDot" />{busy ? "ANALYZING" : "SYSTEM READY"}</div>
       </header>
 
@@ -387,7 +387,7 @@ export default function Page() {
       </div>
       <nav className="bottomNav offshoreNav" aria-label="Main navigation">
         <button type="button" className={activeTab === "overview" ? "navItem active" : "navItem"} onClick={() => setActiveTab("overview")}><span>⌂</span><small>Home</small></button>
-        <button type="button" className={activeTab === "analyze" || activeTab === "analyze" ? "navItem active" : "navItem"} onClick={() => setActiveTab("analyze")}><span>▤</span><small>Analyze</small></button>
+        <button type="button" className={activeTab === "analyze" ? "navItem active" : "navItem"} onClick={() => setActiveTab("analyze")}><span>▤</span><small>Analyze</small></button>
         <button type="button" className={activeTab === "settings" ? "navItem active" : "navItem"} onClick={() => setActiveTab("settings")}><span>⚙</span><small>Settings</small></button>
       </nav>
     </main>
