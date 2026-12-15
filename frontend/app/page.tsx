@@ -127,9 +127,11 @@ export default function Page() {
   const location = useMemo(() => {
     if (!file?.name) return "—";
     const n = file.name.replace(/\.pdf$/i, "");
+    // Preserve known three-part field names before applying the generic fallback.
     const m =
-      n.match(/_(ABK[_-]?FIELD)/i) ||
-      n.match(/_([A-Z]+_[A-Z]+)_\d{6,}/i) ||
+      n.match(/(?:^|[_-])(UMM[_-]SHAIF[_-]FIELD)(?=[_-]|$)/i) ||
+      n.match(/(?:^|[_-])(ABK[_-]?FIELD)(?=[_-]|$)/i) ||
+      n.match(/_([A-Z]+_[A-Z]+)_\\d{6,}/i) ||
       n.match(/_([A-Z]+_[A-Z]+)_/i);
     const rawLoc = m?.[1] || "";
     const cleaned = rawLoc.replace(/[-_]/g, " ").trim();
@@ -401,6 +403,7 @@ export default function Page() {
       {/* Daily Summary */}
       <section className="tableCard">
         <div className="tableHeader">Daily Summary</div>
+        <div className="tableScroll dailyTableScroll">
         <table className="tbl">
           <thead>
             <tr>
@@ -437,11 +440,13 @@ export default function Page() {
             )}
           </tbody>
         </table>
+        </div>
       </section>
 
       {/* Periods */}
-      <section className="tableCard" style={{ marginTop: 14 }}>
+      <section className="tableCard periodsCard" style={{ marginTop: 14 }}>
         <div className="tableHeader">Periods</div>
+        <div className="tableScroll periodsTableScroll">
         <table className="tbl">
           <thead>
             <tr>
@@ -488,6 +493,7 @@ export default function Page() {
             )}
           </tbody>
         </table>
+        </div>
       </section>
     </div>
   );
