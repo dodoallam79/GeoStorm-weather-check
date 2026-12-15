@@ -86,6 +86,7 @@ export default function Page() {
   const [data, setData] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [activeTab, setActiveTab] = useState<"overview" | "periods" | "settings">("overview");
 
   const [criteria, setCriteria] = useState<Criteria>(DEFAULT_CRITERIA);
 
@@ -269,232 +270,51 @@ export default function Page() {
   }, [data, criteria]);
 
   return (
-    <div className="page">
-      <header className="topbar">
-        <div className="brand">
-          <div className="logo">≋</div>
-          <div>
-            <div className="title">Weather Criteria Checker</div>
-            <div className="subtitle">StormGeo Forecast Analyzer</div>
-          </div>
-        </div>
-
-        <button className="ghostBtn" type="button" onClick={toggleCriteriaPanel}>
-          <span className="gear">⚙</span> Criteria
-        </button>
+    <main className="appShell">
+      <header className="appTopbar">
+        <div className="appBrand"><div className="appLogo">≋</div><div><div className="appName">GeoStorm</div><div className="appSubtitle">Marine Weather Operations</div></div></div>
+        <div className={busy ? "connectionState isBusy" : "connectionState"}><span className="connectionDot" />{busy ? "Analyzing" : "Ready"}</div>
       </header>
-
-      {/* Criteria Card (matches screenshot layout) */}
-      {showCriteriaPanel && (
-        <section className="criteriaCard" ref={(el) => (panelRef.current = el)}>
-          <div className="criteriaHeader">
-            <span className="criteriaIcon">⚙</span>
-            <span>Work Criteria Settings</span>
-          </div>
-
-          <div className="criteriaInputs">
-            <div className="criteriaField">
-              <label>Maximum Wind Speed (Ws50m) - knots</label>
-              <input
-                type="number"
-                step="0.1"
-                value={draftWs50m}
-                onChange={(e) => setDraftWs50m(Number(e.target.value))}
-              />
-            </div>
-
-            <div className="criteriaField">
-              <label>Maximum Sea Height (Hmax) - feet</label>
-              <input
-                type="number"
-                step="0.1"
-                value={draftHmax}
-                onChange={(e) => setDraftHmax(Number(e.target.value))}
-              />
-            </div>
-          </div>
-
-          <button className="applyBtn" type="button" onClick={applyChanges}>
-            Apply Changes
-          </button>
-        </section>
-      )}
-
-      {/* Chips like screenshot (≤) */}
-      <section className="criteriaRow">
-        <div className="chip">
-          <span className="chipIcon">〰</span>
-          Wind (Ws50m): <b>&lt; {criteria.ws50mMax} kts</b>
-        </div>
-        <div className="chip">
-          <span className="chipIcon">≋</span>
-          Sea (Hmax): <b>≤ {criteria.hmaxMax} ft</b>
-        </div>
-      </section>
-
-      {/* Dropzone */}
-      <section
-        className={`dropzone ${dragOver ? "dragOver" : ""}`}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragOver(true);
-        }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragOver(false);
-          const f = e.dataTransfer.files?.[0];
-          if (f) onPickFile(f);
-        }}
-      >
-        <div className="dropInner">
-          <div className="uploadIcon">⤴</div>
-          <div className="dropTitle">Drop your PDF here or click to upload</div>
-          <div className="dropHint">Supports StormGeo weather forecast PDFs</div>
-
-          <label className="fileBtn">
-            <input type="file" accept="application/pdf" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} />
-            {file ? file.name : "Choose PDF"}
-          </label>
-
-          {busy && <div className="smallNote">Analyzing…</div>}
-          {error && <pre className="errorBox">{error}</pre>}
-        </div>
-      </section>
-
-      {/* KPI cards */}
-      <section className="cards">
-        <div className="card">
-          <div className="cardLabel">Location</div>
-          <div className="cardValue">{location}</div>
-        </div>
-
-        <div className="card">
-          <div className="cardLabel">Total Periods</div>
-          <div className="cardValue">{data?.count_points ?? "—"}</div>
-        </div>
-
-        <div className="card cardGood">
-          <div className="cardLabel">Workable</div>
-          <div className="cardValue">
-            {data ? `${workableCount} (${data.count_points ? Math.round((workableCount / data.count_points) * 100) : 0}%)` : "—"}
-          </div>
-        </div>
-
-        <div className="card cardBad">
-          <div className="cardLabel">Not Workable</div>
-          <div className="cardValue">{data ? notWorkableCount : "—"}</div>
-        </div>
-      </section>
-
-      {/* Banner */}
-      {data && (
-        <section className={`banner ${allMeet ? "bannerOk" : "bannerNo"}`}>
-          <div className="bannerIcon">{allMeet ? "✅" : "❌"}</div>
-          <div>
-            <div className="bannerTitle">{allMeet ? "All Periods Meet Criteria" : "Some Periods Do Not Meet Criteria"}</div>
-            <div className="bannerSub">
-              Based on Wind (Ws50m) &lt; {criteria.ws50mMax} kts and Sea (Hmax) ≤ {criteria.hmaxMax} ft
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Daily Summary */}
-      <section className="tableCard">
-        <div className="tableHeader">Daily Summary</div>
-        <div className="tableScroll dailyTableScroll">
-        <table className="tbl">
-          <thead>
-            <tr>
-              <th>DAY</th>
-              <th>DATE</th>
-              <th>MAX WIND (KTS)</th>
-              <th>MAX SEA (FT)</th>
-              <th>MAX TP (S)</th>
-              <th>STATUS</th>
-              <th>REASON</th>
-            </tr>
-          </thead>
-          <tbody>
-            {dailySummary.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="emptyCell">
-                  Upload a StormGeo PDF to view summary.
-                </td>
-              </tr>
-            ) : (
-              dailySummary.map((r, i) => (
-                <tr key={i}>
-                  <td className="mono">{r.day}</td>
-                  <td className="mono">{r.date}</td>
-                  <td className={r.maxWind !== null && r.maxWind >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.maxWind ?? "—"}</td>
-                  <td className={r.maxSea !== null && r.maxSea > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.maxSea ?? "—"}</td>
-                  <td className={r.maxTp !== null && r.maxTp > criteria.tpMax ? "badNum" : "goodNum"}>{r.maxTp ?? "—"}</td>
-                  <td>
-                    <span className={`pill ${r.status === "SUITABLE" ? "pillOk" : "pillNo"}`}>{r.status}</span>
-                  </td>
-                  <td className="reason">{r.reason}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-        </div>
-      </section>
-
-      {/* Periods */}
-      <section className="tableCard periodsCard" style={{ marginTop: 14 }}>
-        <div className="tableHeader">Periods</div>
-        <div className="tableScroll periodsTableScroll">
-        <table className="tbl">
-          <thead>
-            <tr>
-              <th>DATE</th>
-              <th>TIME</th>
-              <th>DAY</th>
-              <th>WIND DIR</th>
-              <th>WS50M (KTS)</th>
-              <th>HMAX (FT)</th>
-              <th>TP (S)</th>
-              <th>STATUS</th>
-              <th>REASON</th>
-            </tr>
-          </thead>
-          <tbody>
-            {periodRows.length === 0 ? (
-              <tr>
-                <td colSpan={9} className="emptyCell">
-                  Upload a StormGeo PDF to view periods.
-                </td>
-              </tr>
-            ) : (
-              periodRows.map((r, i) => (
-                <tr key={i}>
-                  <td className="mono">{r.date}</td>
-                  <td className="mono">{r.time}</td>
-                  <td className="mono">{r.day}</td>
-                  <td className="mono">{r.dir}</td>
-                  <td className={r.ws50m !== null && r.ws50m >= criteria.ws50mMax ? "badNum" : "goodNum"}>
-                    {r.ws50m !== null ? n1(r.ws50m) : "—"}
-                  </td>
-                  <td className={r.hmax !== null && r.hmax > criteria.hmaxMax ? "badNum" : "goodNum"}>
-                    {r.hmax !== null ? n1(r.hmax) : "—"}
-                  </td>
-                  <td className={r.tp !== null && r.tp > criteria.tpMax ? "badNum" : "goodNum"}>
-                    {r.tp !== null ? n1(r.tp) : "—"}
-                  </td>
-                  <td>
-                    <span className={`pill ${r.pass ? "pillOk" : "pillNo"}`}>{r.pass ? "OK" : "NO"}</span>
-                  </td>
-                  <td className="reason">{r.reason}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-        </div>
-      </section>
-    </div>
+      <div className="appContent">
+        {activeTab === "overview" && <>
+          <section className="welcomeBlock"><div className="eyebrow">FORECAST OVERVIEW</div><h1>Weather assessment</h1><p>Check marine conditions against your work criteria.</p></section>
+          <section className="uploadPanel"><div className="panelIcon">↑</div><div className="uploadCopy"><h2>{file ? "Forecast selected" : "Upload StormGeo forecast"}</h2><p>{file ? file.name : "Choose a PDF report to analyze weather conditions."}</p></div><label className="primaryUpload"><input type="file" accept="application/pdf" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} />{busy ? "Analyzing…" : file ? "Replace PDF" : "Choose PDF"}</label>{error && <pre className="errorBox">{error}</pre>}{busy && <div className="progressTrack"><span /></div>}</section>
+          <section className="sectionHeading"><div><div className="eyebrow">RESULTS</div><h2>Assessment summary</h2></div><span className="resultCount">{data?.count_points ?? 0} periods</span></section>
+          <section className="mobileStats">
+            <article className="statCard locationStat"><span className="statLabel">Location</span><strong>{location}</strong><small>Forecast area</small></article>
+            <article className="statCard"><span className="statLabel">Total periods</span><strong>{data?.count_points ?? "—"}</strong><small>Forecast samples</small></article>
+            <article className="statCard goodStat"><span className="statLabel">Workable</span><strong>{data ? workableCount : "—"}</strong><small>{data && data.count_points ? Math.round((workableCount / data.count_points) * 100) : 0}% of periods</small></article>
+            <article className="statCard badStat"><span className="statLabel">Not workable</span><strong>{data ? notWorkableCount : "—"}</strong><small>Outside criteria</small></article>
+          </section>
+          {data && <section className={`assessmentBanner ${allMeet ? "assessmentGood" : "assessmentBad"}`}><span className="assessmentSymbol">{allMeet ? "✓" : "!"}</span><div><strong>{allMeet ? "All periods meet criteria" : "Some periods do not meet criteria"}</strong><p>Wind &lt; {criteria.ws50mMax} kts · Sea ≤ {criteria.hmaxMax} ft</p></div></section>}
+          <section className="contentPanel"><div className="panelHeading"><div><div className="eyebrow">DAY BY DAY</div><h2>Daily summary</h2></div><span>{dailySummary.length} days</span></div>
+            {dailySummary.length === 0 ? <div className="emptyState"><span>▤</span><strong>No forecast loaded</strong><p>Upload a StormGeo PDF to see the daily assessment.</p></div> :
+              <div className="dailyCards">{dailySummary.map((r, i) => <article className="dailyCard" key={i}><div className="dailyCardTop"><div><strong>{r.day}</strong><span>{r.date}</span></div><span className={`statusBadge ${r.status === "SUITABLE" ? "statusGood" : "statusBad"}`}>{r.status}</span></div><div className="dailyMetrics"><div><span>Max wind</span><strong className={r.maxWind !== null && r.maxWind >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.maxWind ?? "—"} <small>kts</small></strong></div><div><span>Max sea</span><strong className={r.maxSea !== null && r.maxSea > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.maxSea ?? "—"} <small>ft</small></strong></div><div><span>Max TP</span><strong className={r.maxTp !== null && r.maxTp > criteria.tpMax ? "badNum" : "goodNum"}>{r.maxTp ?? "—"} <small>s</small></strong></div></div>{r.status !== "SUITABLE" && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}
+          </section>
+        </>}
+        {activeTab === "periods" && <>
+          <section className="welcomeBlock"><div className="eyebrow">DETAILED FORECAST</div><h1>Forecast periods</h1><p>Review each time slot and its workability result.</p></section>
+          <section className="contentPanel"><div className="panelHeading"><div><div className="eyebrow">ALL DATA POINTS</div><h2>Period details</h2></div><span>{periodRows.length} periods</span></div>
+            {periodRows.length === 0 ? <div className="emptyState"><span>◷</span><strong>No periods available</strong><p>Upload a StormGeo PDF from Overview first.</p></div> :
+              <div className="periodCards">{periodRows.map((r, i) => <article className="periodCard" key={i}><div className="periodCardTop"><div><strong>{r.day}</strong><span>{r.date} · {r.time} GST</span></div><span className={`statusBadge ${r.pass ? "statusGood" : "statusBad"}`}>{r.pass ? "WORKABLE" : "NOT WORKABLE"}</span></div><div className="periodMetrics"><div><span>Wind direction</span><strong>{r.dir}</strong></div><div><span>Wind</span><strong className={r.ws50m !== null && r.ws50m >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.ws50m !== null ? n1(r.ws50m) : "—"} <small>kts</small></strong></div><div><span>Sea (Hmax)</span><strong className={r.hmax !== null && r.hmax > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.hmax !== null ? n1(r.hmax) : "—"} <small>ft</small></strong></div><div><span>Peak period</span><strong className={r.tp !== null && r.tp > criteria.tpMax ? "badNum" : "goodNum"}>{r.tp !== null ? n1(r.tp) : "—"} <small>s</small></strong></div></div>{!r.pass && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}
+          </section>
+        </>}
+        {activeTab === "settings" && <>
+          <section className="welcomeBlock"><div className="eyebrow">CONFIGURATION</div><h1>Work criteria</h1><p>Set the weather limits used to assess each forecast period.</p></section>
+          <section className="contentPanel settingsPanel" ref={(el) => (panelRef.current = el)}><div className="panelHeading"><div><div className="eyebrow">THRESHOLDS</div><h2>Operating limits</h2></div><span>GST · UTC+4</span></div>
+            <div className="settingsField"><label htmlFor="wind-limit">Maximum wind speed</label><div className="inputWithUnit"><input id="wind-limit" type="number" min="0" step="0.1" value={draftWs50m} onChange={(e) => setDraftWs50m(Number(e.target.value))}/><span>knots</span></div><small>Workable when wind is strictly below this limit.</small></div>
+            <div className="settingsField"><label htmlFor="sea-limit">Maximum sea height (Hmax)</label><div className="inputWithUnit"><input id="sea-limit" type="number" min="0" step="0.1" value={draftHmax} onChange={(e) => setDraftHmax(Number(e.target.value))}/><span>ft</span></div><small>Workable when Hmax is at or below this limit.</small></div>
+            <div className="criteriaPreview"><div><span>Wind limit</span><strong>&lt; {criteria.ws50mMax} kts</strong></div><div><span>Sea limit</span><strong>≤ {criteria.hmaxMax} ft</strong></div><div><span>Peak period</span><strong>&lt; {criteria.tpMax} s</strong></div></div>
+            <button className="saveCriteriaBtn" type="button" onClick={applyChanges}>Save criteria{file ? " & re-analyze" : ""}</button>{error && <pre className="errorBox">{error}</pre>}
+          </section>
+          <section className="settingsNote"><strong>Analysis rules remain unchanged</strong><p>Only the wind and sea thresholds above are editable here. Peak period retains its existing 5-second limit.</p></section>
+        </>}
+      </div>
+      <nav className="bottomNav" aria-label="Main navigation">
+        <button type="button" className={activeTab === "overview" ? "navItem active" : "navItem"} onClick={() => setActiveTab("overview")}><span>⌂</span><small>Overview</small></button>
+        <button type="button" className={activeTab === "periods" ? "navItem active" : "navItem"} onClick={() => setActiveTab("periods")}><span>▤</span><small>Periods</small></button>
+        <button type="button" className={activeTab === "settings" ? "navItem active" : "navItem"} onClick={() => setActiveTab("settings")}><span>⚙</span><small>Criteria</small></button>
+      </nav>
+    </main>
   );
 }
