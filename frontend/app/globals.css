@@ -662,3 +662,15 @@ body { background: #07111f; }
 .vesselScene { height:220px; background:#05243a; }
 .vesselScene:before { z-index:1; pointer-events:none; background:linear-gradient(180deg,rgba(2,17,30,.04) 42%,rgba(2,17,30,.65) 100%); }
 .vesselPhoto { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 56%; }
+
+/* Insights: forecast extremes and clear operational-day metrics */
+.maxWeatherGrid { display:grid; grid-template-columns:1fr; gap:9px; }
+.maxWeatherGrid article { display:flex; flex-direction:column; gap:5px; padding:13px; border:1px solid rgba(58,165,208,.18); border-radius:13px; background:rgba(5,28,46,.78); }
+.maxWeatherGrid article>span { color:#8fa8c0; font-size:10px; font-weight:800; letter-spacing:.4px; }
+.maxWeatherGrid article>strong { color:#f2f8ff; font-size:23px; }
+.maxWeatherGrid article>strong small { color:#a9bece; font-size:11px; }
+.maxWeatherGrid article>em,.insightNote { color:#a9bece; font-size:11px; line-height:1.45; font-style:normal; }
+.insightNote { margin:12px 2px 0; }
+.insightBar { grid-template-columns:75px minmax(35px,1fr) auto; }
+.insightBar>b { color:#35e0b3; font-size:9px; white-space:nowrap; }
+.vesselPhoto { object-fit:contain; object-position:center center; image-rendering:auto; background:#05243a; }

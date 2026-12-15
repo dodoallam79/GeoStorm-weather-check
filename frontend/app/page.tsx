@@ -324,9 +324,9 @@ export default function Page() {
           </section>
 
           <section className="contentPanel offshorePanel">
-            <div className="panelHeading"><div><div className="eyebrow">CONTINUOUS OPERABILITY</div><h2>Next workable window</h2></div><span className="windowMark">GST · UTC+4</span></div>
-            {data?.next_window ? <div className="nextWindow"><div><span>NEXT AVAILABLE</span><strong>{ddmmFromISO(data.next_window.start)} · {hhmmFromISO(data.next_window.start)}</strong></div><div><span>UNTIL</span><strong>{ddmmFromISO(data.next_window.end)} · {hhmmFromISO(data.next_window.end)}</strong></div><div><span>VALID PERIODS</span><strong>{data.next_window.count_points}</strong></div></div> : <div className="windowEmpty">{data ? "No workable window identified in this forecast." : "Your next workable weather window will appear here after analysis."}</div>}
-            {data?.windows?.length ? <div className="windowList">{data.windows.slice(0,4).map((w,i)=><div className="windowRow" key={i}><span className="windowIndex">0{i+1}</span><div><strong>{ddmmFromISO(w.start)} · {hhmmFromISO(w.start)} — {ddmmFromISO(w.end)} · {hhmmFromISO(w.end)}</strong><small>{w.count_points} workable forecast periods</small></div><span className="windowTag">GO</span></div>)}</div> : null}
+            <div className="panelHeading"><div><div className="eyebrow">CONTINUOUS OPERATION</div><h2>Next operational period</h2></div><span className="windowMark">GST · UTC+4</span></div>
+            {data?.next_window ? <div className="nextWindow"><div><span>NEXT OPERATIONAL PERIOD</span><strong>{ddmmFromISO(data.next_window.start)} · {hhmmFromISO(data.next_window.start)}</strong></div><div><span>UNTIL</span><strong>{ddmmFromISO(data.next_window.end)} · {hhmmFromISO(data.next_window.end)}</strong></div><div><span>VALID PERIODS</span><strong>{data.next_window.count_points}</strong></div></div> : <div className="windowEmpty">{data ? "No continuous operational period was identified in this forecast." : "Your next continuous period meeting all operating criteria will appear here after analysis."}</div>}
+            {data?.windows?.length ? <div className="windowList">{data.windows.slice(0,4).map((w,i)=><div className="windowRow" key={i}><span className="windowIndex">0{i+1}</span><div><strong>{ddmmFromISO(w.start)} · {hhmmFromISO(w.start)} — {ddmmFromISO(w.end)} · {hhmmFromISO(w.end)}</strong><small>{w.count_points} operational forecast periods</small></div><span className="windowTag">GO</span></div>)}</div> : null}
           </section>
 
           <section className="contentPanel offshorePanel">
@@ -340,12 +340,8 @@ export default function Page() {
           <section className="subpageHero"><div className="eyebrow">STORMGEO FORECAST ANALYZER</div><h1>Analysis Result</h1><p>{file ? file.name : "Upload a StormGeo forecast PDF to begin analysis."}</p></section>
           <section className="analysisUpload"><label className="primaryUpload"><input type="file" accept="application/pdf" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} />{busy ? "ANALYZING…" : file ? "REPLACE FORECAST PDF" : "＋ UPLOAD FORECAST PDF"}</label>{error && <pre className="errorBox">{error}</pre>}</section>
           {data && <>
-            <section className="resultGaugePanel"><div className="gaugeRing" style={{"--progress": `${Math.round((workableCount / Math.max(data.count_points,1))*100)}%`} as React.CSSProperties}><div><strong>{Math.round((workableCount / Math.max(data.count_points,1))*100)}%</strong><b>{notWorkableCount === 0 ? "GO ✓" : "GO / NO-GO"}</b><small>Operational Windows</small></div></div></section>
-            <section className="resultMetricGrid">
-              <article><span>≋</span><b>Ws50m</b><strong>{data.points.length ? n1(Math.max(...data.points.map(p=>p.ws50m_knots ?? 0))) : "—"} <small>kn</small></strong></article>
-              <article><span>≈</span><b>Hmax</b><strong>{data.points.length ? n1(Math.max(...data.points.map(p=>p.hmax_ft ?? 0))) : "—"} <small>ft</small></strong></article>
-              <article><span>◴</span><b>Tp</b><strong>{data.points.length ? n1(Math.max(...data.points.map(p=>p.tp_s ?? 0))) : "—"} <small>s</small></strong></article>
-            </section>
+            <section className="resultGaugePanel"><div className="gaugeRing" style={{"--progress": `${Math.round((workableCount / Math.max(data.count_points,1))*100)}%`} as React.CSSProperties}><div><strong>{Math.round((workableCount / Math.max(data.count_points,1))*100)}%</strong><b>{notWorkableCount === 0 ? "GO ✓" : "Operational status"}</b><small>Operational days</small></div></div></section>
+            
           </>}
           <div className="resultSegment"><button type="button" className={analysisView === "timeline" ? "selected" : ""} onClick={() => setAnalysisView("timeline")}>▦ Timeline</button><button type="button" className={analysisView === "summary" ? "selected" : ""} onClick={() => setAnalysisView("summary")}>▥ Summary</button><button type="button" className={analysisView === "details" ? "selected" : ""} onClick={() => setAnalysisView("details")}>▤ Details</button></div>
           {analysisView === "summary" ? <section className="contentPanel offshorePanel"><div className="panelHeading"><h2>Daily Summary</h2><span>{dailySummary.length} days</span></div>{dailySummary.map((r,i)=><div className="summaryLine" key={i}><b>{r.day} · {r.date}</b><span>{r.maxWind ?? "—"} kts</span><span>{r.maxSea ?? "—"} ft</span><strong className={r.status === "SUITABLE" ? "goodNum" : "badNum"}>{r.status === "SUITABLE" ? "GO" : "NO-GO"}</strong></div>)}</section> :
@@ -355,8 +351,16 @@ export default function Page() {
         {activeTab === "insights" && <>
           <section className="subpageHero"><div className="eyebrow">TRENDS &amp; STATISTICS</div><h1>Insights</h1><p>Weather patterns across the analyzed forecast.</p></section>
           {!data ? <section className="contentPanel offshorePanel"><div className="emptyState"><strong>No analysis available</strong><p>Analyze a StormGeo PDF to view trends and statistics.</p></div></section> : <>
-            <section className="mobileStats offshoreStats"><article className="statCard"><span className="statLabel">WORKABLE RATE</span><strong>{Math.round(workableCount/Math.max(data.count_points,1)*100)}%</strong></article><article className="statCard"><span className="statLabel">TOTAL WINDOWS</span><strong>{data.windows.length}</strong></article></section>
-            <section className="contentPanel offshorePanel"><div className="panelHeading"><h2>Daily workability</h2><span>{dailySummary.length} days</span></div>{dailySummary.map((r,i)=><div className="insightBar" key={i}><span>{r.day} {r.date}</span><div><i style={{width:`${r.status === "SUITABLE" ? 100 : 35}%`}} /></div><b>{r.status === "SUITABLE" ? "GO" : "NO-GO"}</b></div>)}</section>
+            <section className="mobileStats offshoreStats"><article className="statCard"><span className="statLabel">OPERATIONAL DAYS</span><strong>{dailySummary.filter((r) => r.status === "SUITABLE").length} / {dailySummary.length}</strong></article><article className="statCard"><span className="statLabel">OPERATIONAL RATE</span><strong>{Math.round(dailySummary.filter((r) => r.status === "SUITABLE").length / Math.max(dailySummary.length,1) * 100)}%</strong></article></section>
+            <section className="contentPanel offshorePanel"><div className="panelHeading"><h2>Daily operational status</h2><span>{dailySummary.length} days</span></div>{dailySummary.map((r,i)=><div className="insightBar" key={i}><span>{r.day} {r.date}</span><div><i style={{width:`${r.status === "SUITABLE" ? 100 : 0}%`} /></div><b>{r.status === "SUITABLE" ? "OPERATIONAL" : "NOT OPERATIONAL"}</b></div>)}</section>
+            <section className="contentPanel offshorePanel"><div className="panelHeading"><div><div className="eyebrow">FORECAST EXTREMES</div><h2>Maximum weather conditions</h2></div><span>Full forecast</span></div>
+              <div className="maxWeatherGrid">
+                <article><span>MAX WIND · WS50M</span><strong>{data.points.some(p => p.ws50m_knots !== undefined) ? n1(Math.max(...data.points.map(p => p.ws50m_knots ?? -Infinity))) : "—"} <small>kn</small></strong><em>Direction: {(() => { const peak = data.points.filter(p => p.ws50m_knots !== undefined).reduce<Point | null>((best,p) => !best || (p.ws50m_knots ?? -Infinity) > (best.ws50m_knots ?? -Infinity) ? p : best, null); return peak?.dir || "Not available"; })()}</em></article>
+                <article><span>MAX SEA · HMAX</span><strong>{data.points.some(p => p.hmax_ft !== undefined) ? n1(Math.max(...data.points.map(p => p.hmax_ft ?? -Infinity))) : "—"} <small>ft</small></strong><em>Maximum forecast significant/individual sea height (Hmax)</em></article>
+                <article><span>MAX PEAK PERIOD · TP</span><strong>{data.points.some(p => p.tp_s !== undefined) ? n1(Math.max(...data.points.map(p => p.tp_s ?? -Infinity))) : "—"} <small>s</small></strong><em>Peak wave period</em></article>
+              </div>
+              <p className="insightNote">Wind direction is shown at the forecast period with the highest Ws50m. Wave direction is not currently provided by the PDF data extracted by GeoStorm.</p>
+            </section>
           </>}
         </>}
         {activeTab === "settings" && <>
