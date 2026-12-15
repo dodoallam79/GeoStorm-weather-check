@@ -657,3 +657,8 @@ body { background: #07111f; }
   .appShell { background:#fff !important; color:#111 !important; }
   .contentPanel,.resultGaugePanel { break-inside:avoid; }
 }
+
+/* Use the user's actual ADNOC S03 vessel photograph */
+.vesselScene { height:220px; background:#05243a; }
+.vesselScene:before { z-index:1; pointer-events:none; background:linear-gradient(180deg,rgba(2,17,30,.04) 42%,rgba(2,17,30,.65) 100%); }
+.vesselPhoto { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 56%; }
