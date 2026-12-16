@@ -91,7 +91,7 @@ export default function Page() {
   const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
-    const splashTimer = window.setTimeout(() => setShowSplash(false), 1800);
+    const splashTimer = window.setTimeout(() => setShowSplash(false), 3200);
     return () => window.clearTimeout(splashTimer);
   }, []);
 
