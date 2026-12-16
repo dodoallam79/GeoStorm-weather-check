@@ -319,7 +319,7 @@ export default function Page() {
             </div>
             <div className="homeCriteria" onClick={() => setActiveTab("settings")} role="button" tabIndex={0}>
               <strong>◎ Criteria (Default)　›</strong>
-              <div><span>≋ <b>Ws50m</b><em>&lt; {criteria.ws50mMax} kn</em></span><span>≋ <b>Hmax</b><em>≤ {criteria.hmaxMax} ft</em></span><span>◴ <b>Tp</b><em>&lt; {criteria.tpMax} s</em></span></div>
+              <div><span>≋ <b>Ws50m</b><em>&lt; {criteria.ws50mMax} kn</em></span><span>≋ <b>Hmax</b><em>≤ {criteria.hmaxMax} ft</em></span><span>◴ <b>Tp</b><em>≤ {criteria.tpMax} s</em></span></div>
             </div>
           </section>
 
