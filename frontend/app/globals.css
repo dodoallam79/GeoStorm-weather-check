@@ -1058,3 +1058,83 @@ body { background:#f3f7f8 !important; color:#102b38 !important; }
 @keyframes geoNameFlow { 0%{opacity:0;transform:translateY(18px);filter:blur(7px);letter-spacing:8px} 65%{opacity:1;filter:blur(0);letter-spacing:2px} 100%{opacity:1;transform:translateY(0);filter:blur(0);letter-spacing:1.5px} }
 @keyframes geoStatusIn { to{opacity:1} }
 @media(prefers-reduced-motion:reduce){.geoSplash:before,.geoSplashLogo,.geoSplashName,.geoSplashStatus{animation:none;opacity:1;transform:none;filter:none}}
+
+
+/* GeoStorm contrast refinement — analysis result and insights */
+/* Dark gauge: keep every value bright and fully opaque. */
+.gaugeRing > div > strong {
+  color: #f7fbff !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.35) !important;
+}
+.gaugeRing > div > b {
+  color: #35ef52 !important;
+  opacity: 1 !important;
+}
+.gaugeRing > div > small {
+  color: #e1ebf3 !important;
+  opacity: 1 !important;
+}
+
+/* Dark statistic and timeline cards. */
+.offshoreStats .statCard .statLabel {
+  color: #e0eaf2 !important;
+  opacity: 1 !important;
+}
+.offshoreStats .statCard > strong {
+  color: #f7fbff !important;
+  opacity: 1 !important;
+}
+.dailyCard,
+.periodCard {
+  color: #f7fbff !important;
+}
+.dailyCardTop > strong,
+.dailyCardTop > div > strong,
+.periodCardTop > strong,
+.periodCardTop > div > strong,
+.dailyMetrics > div > strong,
+.periodMetrics > div > strong {
+  color: #f7fbff !important;
+  opacity: 1 !important;
+}
+.dailyCardTop > div > span,
+.periodCardTop > div > span,
+.dailyMetrics > div > span,
+.periodMetrics > div > span,
+.dailyMetrics > div > strong > small,
+.periodMetrics > div > strong > small {
+  color: #d6e3ec !important;
+  opacity: 1 !important;
+}
+.dailyReason {
+  color: #d6e3ec !important;
+  opacity: 1 !important;
+}
+
+/* Light insights panel: dates, labels and status must not fade into white. */
+.insightBar > span {
+  color: #405d6a !important;
+  opacity: 1 !important;
+}
+.insightBar > b {
+  color: #08765f !important;
+  opacity: 1 !important;
+}
+.panelHeading > span,
+.resultCount {
+  color: #405d6a !important;
+  opacity: 1 !important;
+}
+
+/* Dark maximum-weather cards. */
+.maxWeatherGrid article > span,
+.maxWeatherGrid article > strong > small,
+.maxWeatherGrid article > em {
+  color: #e0eaf2 !important;
+  opacity: 1 !important;
+}
+.maxWeatherGrid article > strong {
+  color: #f7fbff !important;
+  opacity: 1 !important;
+}
