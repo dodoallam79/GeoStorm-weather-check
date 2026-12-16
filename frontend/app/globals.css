@@ -903,3 +903,91 @@ body { background: #07111f; }
  .radarOuter {width:128px}
  .radarReadout small {font-size:6px}
 }
+
+
+/* GeoStorm — refined operations dashboard */
+.offshoreShell {max-width:760px;background:#071622;color:#edf4f6}
+.offshoreTopbar {padding:calc(10px + env(safe-area-inset-top)) 18px 10px;background:#06121c;border-bottom:1px solid #1a3442}
+.offshoreTopbar .appLogo {width:42px;height:42px;border-radius:11px;background:linear-gradient(145deg,#0d8294,#07556b);box-shadow:none}
+.offshoreTopbar .appName {font-size:15px;letter-spacing:-.3px;font-weight:800}
+.offshoreTopbar .appSubtitle {font-size:8px;letter-spacing:1.25px;color:#7f9ca8}
+.offshoreTopbar .connectionState {font-size:8px;letter-spacing:.7px;color:#9bb1bb}
+.offshoreContent {padding:17px 16px 26px}
+.proHero {position:relative;overflow:hidden;padding:19px 17px 17px;border:1px solid #1d3b49;border-radius:17px;background:linear-gradient(135deg,#0b2636 0%,#0a1d2b 55%,#091a26 100%);box-shadow:0 12px 28px rgba(0,0,0,.16)}
+.proHero:after {content:"";position:absolute;right:-95px;top:-125px;width:260px;height:260px;border:1px solid rgba(50,177,190,.12);border-radius:50%;box-shadow:0 0 0 22px rgba(50,177,190,.025),0 0 0 46px rgba(50,177,190,.02);pointer-events:none}
+.proHeroEyebrow {position:relative;z-index:1;display:flex;align-items:center;gap:7px;color:#8daeb8;font-size:8px;font-weight:850;letter-spacing:1.05px}
+.proEyebrowMark {width:6px;height:6px;border-radius:50%;background:#35c7b0;box-shadow:0 0 9px rgba(53,199,176,.5)}
+.proEyebrowDivider {height:1px;width:22px;background:#365462}
+.proHeroGrid {position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:17px;margin-top:20px}
+.proHeroCopy h1 {margin:0;color:#f0f5f6;font-size:clamp(27px,7vw,37px);line-height:1.08;letter-spacing:-1.15px;font-weight:800}
+.proHeroCopy h1 span {color:#50c5c8}
+.proHeroCopy>p {max-width:430px;margin:11px 0 18px;color:#a8bdc5;font-size:12px;line-height:1.65}
+.proPrimaryButton {width:100%;min-height:59px;display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid rgba(75,200,204,.38);border-radius:11px;background:linear-gradient(105deg,#0b7584,#0b586b);color:#f3fbfc;text-align:left;box-shadow:0 7px 17px rgba(0,0,0,.13);cursor:pointer}
+.proButtonGlyph {width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:rgba(2,24,35,.34);font-size:22px;font-weight:300}
+.proPrimaryButton>span:nth-child(2) {display:flex;flex:1;flex-direction:column;gap:3px}
+.proPrimaryButton strong {font-size:13px;font-weight:800}
+.proPrimaryButton small {font-size:9px;color:#b8d5d9}
+.proPrimaryButton>b {font-size:16px;color:#9be4df}
+.proTextButton {display:flex;align-items:center;gap:8px;margin-top:12px;padding:0;border:0;background:none;color:#a9c0c8;font-size:11px;font-weight:700;cursor:pointer}
+.proTextButton span {color:#4bc5c7;font-size:15px}
+.proHeroAside {display:none}
+.proSection {margin-top:20px}
+.proSectionHead {display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:11px}
+.proSectionKicker {display:block;color:#60bfc3;font-size:8px;font-weight:900;letter-spacing:1.35px}
+.proSectionHead h2,.proReportTop h2 {margin:4px 0 0;color:#eaf2f4;font-size:16px;font-weight:780;letter-spacing:-.25px}
+.proStatus {display:inline-flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #29414c;border-radius:20px;color:#9db0b8;font-size:7px;font-weight:850;letter-spacing:.55px;white-space:nowrap}
+.proStatus i {width:5px;height:5px;border-radius:50%;background:#8298a1}
+.proStatusReady {border-color:rgba(51,195,161,.25);background:rgba(26,127,103,.12);color:#63d2b5}
+.proStatusReady i {background:#43d2ae}
+.proMetricGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.proMetric {min-width:0;padding:12px 9px 11px;border:1px solid #1d3946;border-radius:11px;background:linear-gradient(145deg,#0d2634,#0a1e2b)}
+.proMetric>span {display:block;min-height:22px;color:#8da9b4;font-size:7px;font-weight:850;letter-spacing:.65px;line-height:1.35}
+.proMetric>strong {display:block;margin:7px 0 4px;color:#f0f6f7;font-size:25px;line-height:1;font-weight:780;letter-spacing:-.7px}
+.proMetric>small {display:block;color:#78939e;font-size:8px;line-height:1.4}
+.proReportCard,.proProcess {margin-top:13px;padding:15px;border:1px solid #1c3946;border-radius:13px;background:#0a202d}
+.proReportTop {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.proReportReady {padding:5px 8px;border:1px solid rgba(55,199,165,.24);border-radius:20px;background:rgba(25,139,109,.12);color:#65d2b5;font-size:8px;font-weight:850;letter-spacing:.5px}
+.proReportCard>p {margin:10px 0 13px;color:#9eb4bd;font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+.proReportActions {display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.proReportActions button {min-height:39px;padding:0 9px;border:1px solid #294754;border-radius:9px;background:#0d2b39;color:#dce9ec;font-size:9px;font-weight:750;text-align:left;cursor:pointer}
+.proReportActions b {float:right;color:#5bc9c7;font-size:13px}
+.proProcessGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:13px}
+.proProcessGrid>div {display:flex;flex-direction:column;gap:4px;min-width:0}
+.proProcessGrid span {color:#4bc4c7;font-size:9px;font-weight:900;letter-spacing:.7px}
+.proProcessGrid strong {color:#e3edf0;font-size:11px}
+.proProcessGrid small {color:#809ba5;font-size:8px;line-height:1.45}
+.proFooterNote {display:flex;align-items:center;gap:8px;margin:17px 2px 0;color:#6f8994;font-size:8px}
+.proFooterNote span {color:#5bbfc2;font-size:8px;font-weight:900;letter-spacing:1.2px}
+.offshoreNav {background:#06121c;border-top:1px solid #1b3541}
+.offshoreNav .navItem {color:#748d98}
+.offshoreNav .navItem.active {color:#54c6c6}
+.offshoreNav .navItem.active span {filter:none}
+@media(min-width:600px) {
+ .offshoreContent {padding:24px 24px 32px}
+ .proHero {padding:23px 22px 21px}
+ .proHeroGrid {grid-template-columns:minmax(0,1.15fr) minmax(180px,.85fr);align-items:center;gap:22px}
+ .proHeroAside {display:flex;min-height:205px;flex-direction:column;justify-content:space-between;padding:12px;border:1px solid rgba(72,164,176,.2);border-radius:12px;background:rgba(3,20,31,.35)}
+ .proAsideTop,.proAsideFoot {display:flex;justify-content:space-between;gap:7px;color:#71949f;font-size:7px;font-weight:850;letter-spacing:.9px}
+ .proAsideTop span:last-child {color:#49c2bd}
+ .proAsideGraphic {position:relative;height:125px;overflow:hidden}
+ .proWaveLine {position:absolute;left:-10%;width:120%;height:65px;border:1px solid rgba(54,184,190,.35);border-color:rgba(54,184,190,.34) transparent transparent;border-radius:50%;transform:rotate(-12deg)}
+ .proWaveOne {top:25px}.proWaveTwo {top:42px;left:-4%;border-color:rgba(54,184,190,.24) transparent transparent}.proWaveThree {top:58px;left:3%;border-color:rgba(54,184,190,.17) transparent transparent}
+ .proCompass {position:absolute;right:18px;top:12px;width:75px;height:75px;border:1px solid rgba(77,185,191,.32);border-radius:50%;background:radial-gradient(circle,rgba(37,151,160,.12),transparent 70%)}
+ .proCompass:before,.proCompass:after {content:"";position:absolute;background:rgba(77,185,191,.2)}
+ .proCompass:before {left:50%;top:8%;width:1px;height:84%}.proCompass:after {top:50%;left:8%;height:1px;width:84%}
+ .proCompass span {position:absolute;top:-10px;left:48%;color:#70aeb4;font-size:7px}
+ .proCompass i {position:absolute;left:50%;top:16%;width:1px;height:34px;background:#5dd0c9;transform:rotate(35deg);transform-origin:bottom}
+ .proCompass b {position:absolute;left:47%;top:47%;width:5px;height:5px;border-radius:50%;background:#f2c56c;box-shadow:0 0 8px #f2c56c}
+ .proAsideFoot {display:block;padding-top:8px;border-top:1px solid rgba(91,160,171,.17);line-height:1.8}
+ .proAsideFoot strong {display:block;color:#a5c0c5;font-size:7px}
+ .proAsideFoot i {display:inline-block;width:12px;height:2px;margin:0 4px 2px;background:#50c3c2}
+ .proMetricGrid {gap:10px}
+ .proMetric {padding:14px}
+}
+@media(max-width:370px) {
+ .offshoreContent {padding-left:12px;padding-right:12px}
+ .proHero {padding:16px 13px}
+ .proMetric {padding:10px 7px}
+ .proMetric>span {font-size:6px}
+ .proMetric>strong {font-size:22px}
+}
