@@ -175,6 +175,7 @@ export default function Page() {
   function onPickFile(f: File | null) {
     if (!f) return;
     setFile(f);
+    setActiveTab("analyze");
     void analyze(f, criteria);
   }
 
