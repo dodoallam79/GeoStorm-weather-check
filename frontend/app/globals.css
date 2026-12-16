@@ -767,3 +767,52 @@ body { background: #07111f; }
   .homeLandingCopy { padding:32px 26px; }
   .homeLandingVisual { height:auto; min-height:290px; }
 }
+
+
+/* Premium vessel hero treatment */
+.homeLanding {
+  border-color: rgba(43,205,231,.34);
+  background:
+    radial-gradient(ellipse at 78% 12%, rgba(20,185,220,.13), transparent 42%),
+    linear-gradient(145deg,#092b43 0%,#061a2b 62%,#031321 100%);
+  box-shadow: 0 22px 55px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.045);
+}
+.homeLandingVisual {
+  height: clamp(205px, 56vw, 270px);
+  isolation:isolate;
+  background:#031827;
+}
+.homeLandingVisual .vesselPhoto {
+  width:100%; height:100%; display:block;
+  object-fit:cover; object-position:center 52%;
+  filter:contrast(1.06) saturate(1.08);
+  transform:scale(1.015);
+}
+.homeLandingVisual:before {
+  content:""; position:absolute; z-index:1; inset:0;
+  background:linear-gradient(90deg,rgba(2,17,29,.12),transparent 52%),
+    linear-gradient(0deg,rgba(2,13,23,.88) 0%,rgba(2,13,23,.16) 45%,transparent 78%);
+  pointer-events:none;
+}
+.homeVisualCaption {
+  left:19px; bottom:17px; gap:5px;
+  padding-left:12px; border-left:2px solid #20d2e9;
+}
+.homeVisualCaption span { font-size:9px; letter-spacing:2px; }
+.homeVisualCaption strong { font-size:14px; letter-spacing:.1px; }
+.homeLandingCopy { position:relative; }
+.homeLandingCopy:after {
+  content:""; position:absolute; right:19px; top:23px;
+  width:38px; height:38px; border:1px solid rgba(32,210,233,.23);
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(32,210,233,.13),transparent 68%);
+  pointer-events:none;
+}
+.homePrimaryCta { min-height:52px; transition:transform .18s ease,filter .18s ease; }
+.homePrimaryCta:active { transform:scale(.985); filter:brightness(.96); }
+.homeSecondaryCta { min-height:48px; transition:background .18s ease,border-color .18s ease; }
+.homeSecondaryCta:active { background:rgba(11,64,86,.9); border-color:rgba(32,210,233,.5); }
+.homeHowItWorks { backdrop-filter:blur(12px); }
+@media(min-width:761px) {
+  .homeLandingVisual { min-height:330px; }
+}
