@@ -369,9 +369,15 @@ export default function Page() {
           </section>
 
           <section className="contentPanel offshorePanel">
-            <div className="panelHeading"><div><div className="eyebrow">CONTINUOUS OPERATION</div><h2>Next operational period</h2></div><span className="windowMark">GST · UTC+4</span></div>
-            {data?.next_window ? <div className="nextWindow"><div><span>NEXT OPERATIONAL PERIOD</span><strong>{ddmmFromISO(data.next_window.start)} · {hhmmFromISO(data.next_window.start)}</strong></div><div><span>{data.next_window.end ? "UNTIL" : "LAST CONFIRMED"}</span><strong>{ddmmFromISO(data.next_window.end || data.next_window.last_pass_time || data.next_window.start)} · {hhmmFromISO(data.next_window.end || data.next_window.last_pass_time || data.next_window.start)}</strong></div><div><span>VALID PERIODS</span><strong>{data.next_window.count_points}</strong></div></div> : <div className="windowEmpty">{data ? "No continuous operational period was identified in this forecast." : "Your next continuous period meeting all operating criteria will appear here after analysis."}</div>}
-            {data?.windows?.length ? <div className="windowList">{data.windows.slice(0,4).map((w,i)=><div className="windowRow" key={i}><span className="windowIndex">0{i+1}</span><div><strong>{ddmmFromISO(w.start)} · {hhmmFromISO(w.start)} — {ddmmFromISO(w.end || w.last_pass_time || w.start)} · {hhmmFromISO(w.end || w.last_pass_time || w.start)}</strong><small>{w.count_points} operational forecast periods</small></div><span className="windowTag">GO</span></div>)}</div> : null}
+            <div className="panelHeading"><div><div className="eyebrow">CONTINUOUS OPERATION</div><h2>Next operational window</h2></div><span className="windowMark">GST · UTC+4</span></div>
+            {data?.next_window ? <div className="nextWindowCompact">
+              <div className="nextWindowDates">
+                <div><span>START</span><strong>{ddmmFromISO(data.next_window.start)} · {hhmmFromISO(data.next_window.start)}</strong></div>
+                <span className="nextWindowArrow">→</span>
+                <div><span>END</span><strong>{ddmmFromISO(data.next_window.end || data.next_window.last_pass_time || data.next_window.start)} · {hhmmFromISO(data.next_window.end || data.next_window.last_pass_time || data.next_window.start)}</strong></div>
+              </div>
+              <div className="nextWindowMeta"><span>{data.next_window.count_points} valid forecast periods</span><span className="windowTag">GO</span></div>
+            </div> : <div className="windowEmpty">{data ? "No operational window found." : "The next operational window will appear after forecast analysis."}</div>}
           </section>
 
           <section className="contentPanel offshorePanel">
