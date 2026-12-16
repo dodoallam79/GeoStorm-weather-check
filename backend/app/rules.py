@@ -8,7 +8,7 @@ class Thresholds:
     # User-configurable work criteria
     ws50m_max_knots: float = 22.0
     hmax_max_ft: float = 5.0
-    # Developer-defined rule: Tp must remain strictly below 5 seconds.
+    # Fixed operating rule: Tp up to and including 5 seconds is acceptable.
     tp_max_s: float = 5.0
 
 
@@ -31,8 +31,8 @@ def evaluate_point(p: Dict[str, Any], t: Thresholds) -> Dict[str, Any]:
         failed.append(f"Hmax > {t.hmax_max_ft} ft")
 
     # Tp is fixed by the application and is not user-configurable.
-    if tp >= t.tp_max_s:
-        failed.append(f"Tp ≥ {t.tp_max_s} s")
+    if tp > t.tp_max_s:
+        failed.append(f"Tp > {t.tp_max_s} s")
 
     return {**p, "pass": not failed, "failed": failed}
 
