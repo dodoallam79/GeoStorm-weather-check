@@ -1,0 +1,110 @@
+name: GeoStorm Store Build Preparation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - mobile-app/geo-storm-ui
+    paths:
+      - "frontend/**"
+      - ".github/workflows/store-build-prep.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: geostorm-store-build-prep-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-aab:
+    name: Android App Bundle (API 36, unsigned)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install Android SDK 36
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build web app
+        env:
+          NEXT_PUBLIC_API_BASE: https://geostorm-weather-check.onrender.com
+        run: npm run build
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Set Play target API 36
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/variables.gradle")
+          s = p.read_text()
+          import re
+          s, a = re.subn(r"compileSdkVersion\\s*=\\s*\\d+", "compileSdkVersion = 36", s, count=1)
+          s, b = re.subn(r"targetSdkVersion\\s*=\\s*\\d+", "targetSdkVersion = 36", s, count=1)
+          if a != 1 or b != 1:
+              raise SystemExit("Could not safely set compileSdkVersion and targetSdkVersion to 36")
+          p.write_text(s)
+          print("Configured compileSdkVersion=36 and targetSdkVersion=36")
+          PY
+      - name: Sync Capacitor
+        run: npx cap sync android
+      - name: Build unsigned release bundle
+        working-directory: frontend/android
+        run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geostorm-android-aab-unsigned
+          path: frontend/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
+
+  ios-simulator:
+    name: iOS Simulator Build (unsigned)
+    runs-on: macos-15
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build web app
+        env:
+          NEXT_PUBLIC_API_BASE: https://geostorm-weather-check.onrender.com
+        run: npm run build
+      - name: Generate iOS project
+        run: npx cap add ios
+      - name: Sync Capacitor
+        run: npx cap sync ios
+      - name: Build iOS Simulator app
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -derivedDataPath build/ios \
+            CODE_SIGNING_ALLOWED=NO
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geostorm-ios-simulator-app
+          path: frontend/build/ios/Build/Products/Debug-iphonesimulator/App.app
+          if-no-files-found: error
+          retention-days: 14
