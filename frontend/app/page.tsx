@@ -316,30 +316,42 @@ export default function Page() {
 
       <div className="appContent offshoreContent">
         {activeTab === "overview" && <>
-          <section className="opsWelcome">
-            <div className="opsWelcomeMeta"><span className="opsLiveDot" /> OFFSHORE WEATHER INTELLIGENCE <span className="opsMetaLine" /> UAE · GST</div>
-            <h1>Make better<br/><span>weather decisions.</span></h1>
-            <p>Turn StormGeo forecast data into a clear operational picture for your offshore team.</p>
-            <button type="button" className="opsMainAction" onClick={() => setActiveTab("analyze")}><span className="opsActionIcon">＋</span><span><strong>Analyze forecast</strong><small>Upload a StormGeo PDF report</small></span><b>→</b></button>
-            <button type="button" className="opsCriteriaAction" onClick={() => setActiveTab("settings")}><span>☷</span> Configure operating limits <b>→</b></button>
-          </section>
-          <section className="marineVisual" aria-label="Offshore marine intelligence illustration">
-            <div className="marineVisualTop"><span>MARINE CONDITIONS</span><span>LIVE WORKSPACE</span></div>
-            <div className="marineRadar">
-              <div className="radarOuter"><div className="radarInner"><i/><i/><i/><span className="radarSweep"/></div></div>
-              <div className="radarReadout"><span>GEOSTORM / 01</span><strong>OFFSHORE<br/>INTELLIGENCE</strong><small>FORECAST · LIMITS · DECISIONS</small></div>
+          <section className="proHero">
+            <div className="proHeroEyebrow"><span className="proEyebrowMark"/> OFFSHORE WEATHER OPERATIONS <span className="proEyebrowDivider"/> GST · UTC+4</div>
+            <div className="proHeroGrid">
+              <div className="proHeroCopy">
+                <h1>Weather intelligence.<br/><span>Operational clarity.</span></h1>
+                <p>Assess forecast conditions against your operating limits and identify workable weather windows.</p>
+                <button type="button" className="proPrimaryButton" onClick={() => setActiveTab("analyze")}><span className="proButtonGlyph">＋</span><span><strong>Analyze a forecast</strong><small>Upload StormGeo PDF</small></span><b>↗</b></button>
+                <button type="button" className="proTextButton" onClick={() => setActiveTab("settings")}>Operating criteria <span>→</span></button>
+              </div>
+              <div className="proHeroAside">
+                <div className="proAsideTop"><span>GEOSTORM</span><span>01 / OPERATIONS</span></div>
+                <div className="proAsideGraphic">
+                  <div className="proWaveLine proWaveOne"/><div className="proWaveLine proWaveTwo"/><div className="proWaveLine proWaveThree"/>
+                  <div className="proCompass"><span>N</span><i/><b/></div>
+                </div>
+                <div className="proAsideFoot"><span>FORECAST ANALYSIS</span><strong>WIND <i/> SEA STATE <i/> WORKABILITY</strong></div>
+              </div>
             </div>
-            <div className="marineVisualFoot"><span>WIND</span><i/><span>SEA STATE</span><i/><span>WORKABILITY</span></div>
           </section>
-          {data ? <section className="opsLatest">
-            <div className="opsSectionLabel">LATEST FORECAST REVIEW</div>
-            <div className="opsLatestHeading"><h2>Analysis available</h2><span className="statusBadge statusGood">READY</span></div>
+          <section className="proSection">
+            <div className="proSectionHead"><div><span className="proSectionKicker">OPERATIONS SNAPSHOT</span><h2>{data ? "Forecast assessment" : "Your workspace"}</h2></div><span className={data ? "proStatus proStatusReady" : "proStatus"}><i/>{data ? "ANALYSIS READY" : "AWAITING REPORT"}</span></div>
+            <div className="proMetricGrid">
+              <article className="proMetric"><span>FORECAST POINTS</span><strong>{data ? data.count_points : "—"}</strong><small>{data ? "Evaluated time periods" : "No report loaded"}</small></article>
+              <article className="proMetric"><span>WORKABLE PERIODS</span><strong>{data ? workableCount : "—"}</strong><small>{data ? "Within configured limits" : "Available after analysis"}</small></article>
+              <article className="proMetric"><span>RESTRICTED PERIODS</span><strong>{data ? notWorkableCount : "—"}</strong><small>{data ? "Outside configured limits" : "Available after analysis"}</small></article>
+            </div>
+          </section>
+          {data ? <section className="proReportCard">
+            <div className="proReportTop"><div><span className="proSectionKicker">MOST RECENT REPORT</span><h2>Forecast assessment</h2></div><span className="proReportReady">READY</span></div>
             <p>{file?.name || "StormGeo forecast"}</p>
-            <div className="opsLatestActions"><button type="button" onClick={() => setActiveTab("analyze")}>Open analysis <b>↗</b></button><button type="button" onClick={() => setActiveTab("insights")}>View insights <b>↗</b></button></div>
-          </section> : <section className="opsWorkflow">
-            <div className="opsSectionLabel">A CLEARER WORKFLOW</div>
-            <div className="opsWorkflowSteps"><div><span>01</span><strong>Upload</strong><small>StormGeo PDF</small></div><div><span>02</span><strong>Evaluate</strong><small>Against your limits</small></div><div><span>03</span><strong>Decide</strong><small>Review work windows</small></div></div>
+            <div className="proReportActions"><button type="button" onClick={() => setActiveTab("analyze")}>Open assessment <b>↗</b></button><button type="button" onClick={() => setActiveTab("insights")}>Explore insights <b>↗</b></button></div>
+          </section> : <section className="proProcess">
+            <div className="proSectionKicker">HOW GEOSTORM WORKS</div>
+            <div className="proProcessGrid"><div><span>01</span><strong>Upload</strong><small>Add a StormGeo forecast PDF.</small></div><div><span>02</span><strong>Assess</strong><small>Compare conditions with your limits.</small></div><div><span>03</span><strong>Act</strong><small>Review workable weather windows.</small></div></div>
           </section>}
+          <div className="proFooterNote"><span>GEOSTORM</span> Decision support for offshore weather operations</div>
         </>}
         {activeTab === "analyze" && <>
           <section className="subpageHero"><div className="eyebrow">STORMGEO FORECAST ANALYZER</div><h1>Analysis Result</h1><p>{file ? file.name : "Upload a StormGeo forecast PDF to begin analysis."}</p></section>
