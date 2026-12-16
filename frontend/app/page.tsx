@@ -88,6 +88,12 @@ export default function Page() {
   const [busy, setBusy] = useState(false);
   const [activeTab, setActiveTab] = useState<"overview" | "analyze" | "settings" | "insights">("overview");
   const [analysisView, setAnalysisView] = useState<"timeline" | "summary" | "details">("timeline");
+  const [showSplash, setShowSplash] = useState(true);
+
+  useEffect(() => {
+    const splashTimer = window.setTimeout(() => setShowSplash(false), 1800);
+    return () => window.clearTimeout(splashTimer);
+  }, []);
 
   const [criteria, setCriteria] = useState<Criteria>(DEFAULT_CRITERIA);
 
@@ -307,6 +313,18 @@ export default function Page() {
     return selected;
   }, [periodRows]);
 
+  if (showSplash) {
+    return (
+      <main className="geoSplash" aria-label="GeoStorm starting screen">
+        <div className="geoSplashBrand">
+          <div className="geoSplashLogo">≋</div>
+          <div><strong>GeoStorm</strong><span>OFFSHORE INTELLIGENCE</span></div>
+        </div>
+        <div className="geoSplashStatus"><i /> WEATHER CRITERIA ANALYSIS</div>
+      </main>
+    );
+  }
+
   return (
     <main className="appShell offshoreShell">
       <header className="appTopbar offshoreTopbar">
@@ -334,6 +352,7 @@ export default function Page() {
                 <div className="proAsideFoot"><span>FORECAST ANALYSIS</span><strong>WIND <i/> SEA STATE <i/> WORKABILITY</strong></div>
               </div>
             </div>
+            <div className="proVesselPhoto"><img src="/adnoc-s03.jpg" alt="Offshore support vessel at sea" /><div><span>OFFSHORE OPERATIONS</span><strong>Weather. Vessel. Workability.</strong></div></div>
           </section>
           <section className="proSection">
             <div className="proSectionHead"><div><span className="proSectionKicker">OPERATIONS SNAPSHOT</span><h2>{data ? "Forecast assessment" : "Your workspace"}</h2></div><span className={data ? "proStatus proStatusReady" : "proStatus"}><i/>{data ? "ANALYSIS READY" : "AWAITING REPORT"}</span></div>
