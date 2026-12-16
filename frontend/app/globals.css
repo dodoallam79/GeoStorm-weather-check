@@ -991,3 +991,54 @@ body { background: #07111f; }
  .proMetric>span {font-size:6px}
  .proMetric>strong {font-size:22px}
 }
+
+
+/* GeoStorm light offshore workspace */
+:root { color-scheme: light; }
+body { background:#f3f7f8 !important; color:#102b38 !important; }
+.appShell { background:#f3f7f8 !important; color:#102b38 !important; min-height:100dvh; }
+.offshoreTopbar { background:#ffffff !important; border-bottom:1px solid #dce7ea !important; box-shadow:0 2px 12px rgba(16,43,56,.04); }
+.appName { color:#102b38 !important; }
+.appSubtitle { color:#66818c !important; }
+.connectionState { color:#607b86 !important; }
+.appContent,.offshoreContent { background:#f3f7f8 !important; }
+.proHero { background:#ffffff !important; border:1px solid #dce7ea !important; box-shadow:0 8px 28px rgba(20,56,69,.06) !important; }
+.proHeroEyebrow,.proSectionKicker,.proAsideTop span:first-child { color:#087e88 !important; }
+.proHeroCopy h1 { color:#102b38 !important; }
+.proHeroCopy h1 span { color:#078d98 !important; }
+.proHeroCopy p { color:#607985 !important; }
+.proPrimaryButton { background:linear-gradient(105deg,#087e88,#0a6575) !important; border:1px solid #087e88 !important; box-shadow:0 7px 18px rgba(8,126,136,.16) !important; }
+.proTextButton { color:#315563 !important; }
+.proSectionHead h2,.proReportTop h2 { color:#173644 !important; }
+.proMetric,.proReportCard,.proProcess,.contentPanel,.analysisUpload,.resultGaugePanel,.settingsNote { background:#ffffff !important; border:1px solid #dce7ea !important; box-shadow:0 5px 18px rgba(20,56,69,.045) !important; }
+.proMetric>span,.proMetric>small,.proReportCard>p,.proProcessGrid small { color:#68828d !important; }
+.proMetric>strong,.proProcessGrid strong { color:#143442 !important; }
+.proReportActions button,.resultSegment button { background:#f5f9fa !important; color:#244653 !important; border:1px solid #d6e4e8 !important; }
+.proReportActions button b { color:#078d98 !important; }
+.proFooterNote { color:#6b8791 !important; }
+.offshoreNav { background:#ffffff !important; border-top:1px solid #dce7ea !important; box-shadow:0 -4px 18px rgba(20,56,69,.04); }
+.offshoreNav .navItem { color:#8299a1 !important; }
+.offshoreNav .navItem.active { color:#078d98 !important; }
+.subpageHero h1,.panelHeading h2 { color:#153745 !important; }
+.subpageHero p,.eyebrow,.panelHeading span { color:#68828d !important; }
+.offshorePanel,.settingsPanel { background:#ffffff !important; color:#173644 !important; border-color:#dce7ea !important; }
+.summaryLine { border-color:#e4edef !important; color:#294b58 !important; }
+.settingsField label,.settingsField small,.insightNote { color:#607b86 !important; }
+.inputWithUnit input { background:#f7fafb !important; color:#173644 !important; border:1px solid #d2e1e5 !important; }
+.criteriaPreview { background:#f4f8f9 !important; border:1px solid #dce7ea !important; }
+.criteriaPreview span { color:#6a8791 !important; }
+.criteriaPreview strong { color:#153745 !important; }
+.geoSplash { min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:30px; padding:32px; color:#f5fbfc; background:radial-gradient(ellipse at 50% 38%,#126779 0%,#0b3447 44%,#071c2b 100%); }
+.geoSplashBrand { display:flex; align-items:center; gap:17px; }
+.geoSplashLogo { width:68px; height:68px; display:grid; place-items:center; border-radius:20px; background:linear-gradient(145deg,#18a9b3,#08718b); color:white; font-size:40px; font-weight:800; box-shadow:0 12px 35px rgba(0,0,0,.22); }
+.geoSplashBrand strong { display:block; font-size:30px; line-height:1.05; letter-spacing:-1px; }
+.geoSplashBrand span { display:block; margin-top:7px; color:#a8c9d0; font-size:10px; letter-spacing:2.1px; font-weight:800; }
+.geoSplashStatus { display:flex; align-items:center; gap:9px; color:#9fc3cb; font-size:10px; letter-spacing:1.6px; font-weight:800; }
+.geoSplashStatus i { width:7px; height:7px; border-radius:50%; background:#49d5b3; box-shadow:0 0 12px #49d5b3; }
+.proVesselPhoto { position:relative; height:190px; margin-top:18px; overflow:hidden; border-radius:13px; background:#dce8eb; }
+.proVesselPhoto img { display:block; width:100%; height:100%; object-fit:cover; object-position:center 48%; }
+.proVesselPhoto:after { content:""; position:absolute; inset:35% 0 0; background:linear-gradient(180deg,transparent,rgba(3,22,32,.78)); }
+.proVesselPhoto>div { position:absolute; z-index:1; left:15px; bottom:13px; display:flex; flex-direction:column; gap:4px; color:#fff; }
+.proVesselPhoto span { font-size:8px; font-weight:900; letter-spacing:1.7px; color:#8ce1df; }
+.proVesselPhoto strong { font-size:15px; letter-spacing:-.2px; }
+@media(min-width:600px) { .proVesselPhoto { height:250px; } }
