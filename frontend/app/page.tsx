@@ -315,76 +315,39 @@ export default function Page() {
 
       <div className="appContent offshoreContent">
         {activeTab === "overview" && <>
-          <section className="referenceHomeHero">
-            <div className="referenceBrand"><span className="brandWave">≋</span><div><strong>GeoStorm</strong><small>Weather Criteria Checker</small></div></div>
-            <div className="referenceForecast"><b>／ StormGeo</b> Forecast Analyzer</div>
-            <div className="vesselScene" aria-label="Offshore support vessel illustration">
-              <div className="sceneSun"></div><div className="sceneHorizon"></div>
-              <img src="/adnoc-s03.jpg" alt="ADNOC S03 offshore support vessel" className="vesselPhoto" />            </div>
-            <div className="homeActionGrid">
-              <button type="button" className="homeAction analyzeAction" onClick={() => setActiveTab("analyze")}><span>▤</span><strong>Analyze<br/>Forecast</strong><small>Upload StormGeo PDF</small></button>
-              <button type="button" className="homeAction criteriaAction" onClick={() => setActiveTab("settings")}><span>☷</span><strong>Criteria</strong><small>Set Wind &amp; Wave Limits</small></button>
-              <button type="button" className="homeAction insightsAction" onClick={() => setActiveTab("insights")}><span>▥</span><strong>Insights</strong><small>Trends &amp; Statistics</small></button>
+          <section className="homeLanding">
+            <div className="homeLandingCopy">
+              <div className="eyebrow">OFFSHORE WEATHER INTELLIGENCE</div>
+              <h1>Make the weather<br/><span>work for you.</span></h1>
+              <p>Turn StormGeo forecasts into clear operational decisions.</p>
+              <button type="button" className="homePrimaryCta" onClick={() => setActiveTab("analyze")}>
+                <span>＋</span> Analyze a forecast
+              </button>
+              <button type="button" className="homeSecondaryCta" onClick={() => setActiveTab("settings")}>
+                <span>☷</span> Operating criteria <b>›</b>
+              </button>
             </div>
-            <div className="homeCriteria" onClick={() => setActiveTab("settings")} role="button" tabIndex={0}>
-              <strong>◎ Criteria (Default)　›</strong>
-              <div><span>≋ <b>Ws50m</b><em>&lt; {criteria.ws50mMax} kn</em></span><span>≋ <b>Hmax</b><em>≤ {criteria.hmaxMax} ft</em></span><span>◴ <b>Tp</b><em>≤ {criteria.tpMax} s</em></span></div>
+            <div className="homeLandingVisual">
+              <img src="/adnoc-s03.jpg" alt="Offshore support vessel" className="vesselPhoto" />
+              <div className="homeVisualCaption"><span>GEOSTORM</span><strong>Weather Criteria Checker</strong></div>
             </div>
           </section>
 
-          <section className="missionHeader">
-            <div><div className="eyebrow">OPERATIONAL STATUS</div><h2>Weather decision</h2></div>
-            <span className="resultCount">{data?.count_points ?? 0} forecast periods</span>
-          </section>
-          <section className={`decisionPanel ${!data ? "decisionPending" : allMeet ? "decisionGo" : "decisionNoGo"}`}>
-            <div className="decisionLeft">
-              <span className="decisionEyebrow">{!data ? "AWAITING FORECAST" : "OVERALL ASSESSMENT"}</span>
-              <strong>{!data ? "NO DATA" : allMeet ? "GO" : "NO-GO"}</strong>
-              <span className="decisionCaption">{!data ? "Upload a StormGeo PDF to assess conditions." : allMeet ? "All forecast periods meet the current criteria." : "One or more periods exceed the operating limits."}</span>
+          {data ? <section className="homeLastAnalysis">
+            <div className="homeLastAnalysisTop">
+              <div><div className="eyebrow">LATEST ANALYSIS</div><h2>Forecast analyzed</h2></div>
+              <span className="statusBadge statusGood">RESULT READY</span>
             </div>
-            <div className="decisionGauge">{!data ? "—" : allMeet ? "✓" : "!"}</div>
-          </section>
-
-          <section className="criteriaStrip">
-            <div><span>WIND · WS50M</span><strong>&lt; {criteria.ws50mMax} <small>KTS</small></strong></div>
-            <div><span>SEA · HMAX</span><strong>≤ {criteria.hmaxMax} <small>FT</small></strong></div>
-            <div><span>PEAK PERIOD</span><strong>≤ {criteria.tpMax} <small>SEC</small></strong></div>
-          </section>
-
-          <section className="uploadPanel offshoreUpload">
-            <div className="uploadCopy"><div className="eyebrow">FORECAST INPUT</div><h2>{file ? "Forecast loaded" : "Analyze a StormGeo forecast"}</h2><p>{file ? file.name : "Import the latest PDF to identify continuous operational periods."}</p></div>
-            <label className="primaryUpload"><input type="file" accept="application/pdf" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} />{busy ? "ANALYZING FORECAST…" : file ? "REPLACE REPORT" : "＋  UPLOAD FORECAST PDF"}</label>
-            {error && <pre className="errorBox">{error}</pre>}{busy && <div className="progressTrack"><span /></div>}
-          </section>
-
-          <section className="missionHeader">
-            <div><div className="eyebrow">FORECAST PERFORMANCE</div><h2>Operational snapshot</h2></div>
-            <span className="resultCount">{location}</span>
-          </section>
-          <section className="mobileStats offshoreStats">
-            <article className="statCard locationStat"><span className="statLabel">FIELD / LOCATION</span><strong>{location}</strong><small>Forecast area</small></article>
-            <article className="statCard"><span className="statLabel">TOTAL PERIODS</span><strong>{data?.count_points ?? "—"}</strong><small>Forecast samples</small></article>
-            <article className="statCard goodStat"><span className="statLabel">OPERATIONAL DAYS</span><strong>{data ? dailySummary.filter((r) => r.status === "SUITABLE").length : "—"}</strong><small>{data ? Math.round(dailySummary.filter((r) => r.status === "SUITABLE").length / Math.max(dailySummary.length,1) * 100) : 0}% of days</small></article>
-            <article className="statCard badStat"><span className="statLabel">NOT WORKABLE</span><strong>{data ? notWorkableCount : "—"}</strong><small>Outside criteria</small></article>
-          </section>
-
-          <section className="contentPanel offshorePanel">
-            <div className="panelHeading"><div><div className="eyebrow">CONTINUOUS OPERATION</div><h2>Next operational window</h2></div><span className="windowMark">GST · UTC+4</span></div>
-            {data?.next_window ? <div className="nextWindowCompact">
-              <div className="nextWindowDates">
-                <div><span>START</span><strong>{ddmmFromISO(data.next_window.start)} · {hhmmFromISO(data.next_window.start)}</strong></div>
-                <span className="nextWindowArrow">→</span>
-                <div><span>END</span><strong>{ddmmFromISO(data.next_window.end || data.next_window.last_pass_time || data.next_window.start)} · {hhmmFromISO(data.next_window.end || data.next_window.last_pass_time || data.next_window.start)}</strong></div>
-              </div>
-              <div className="nextWindowMeta"><span>{data.next_window.count_points} valid forecast periods</span><span className="windowTag">GO</span></div>
-            </div> : <div className="windowEmpty">{data ? "No operational window found." : "The next operational window will appear after forecast analysis."}</div>}
-          </section>
-
-          <section className="contentPanel offshorePanel">
-            <div className="panelHeading"><div><div className="eyebrow">DAILY OPERABILITY</div><h2>Daily assessment</h2></div><span>{dailySummary.length} days</span></div>
-            {dailySummary.length === 0 ? <div className="emptyState"><strong>Forecast data not loaded</strong><p>Upload a StormGeo PDF to generate daily operational status.</p></div> :
-              <div className="dailyCards">{dailySummary.map((r,i)=><article className="dailyCard" key={i}><div className="dailyCardTop"><div><strong>{r.day}</strong><span>{r.date}</span></div><span className={`statusBadge ${r.status === "SUITABLE" ? "statusGood" : "statusBad"}`}>{r.status === "SUITABLE" ? "GO" : "NO-GO"}</span></div><div className="dailyMetrics"><div><span>MAX WIND</span><strong className={r.maxWind !== null && r.maxWind >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.maxWind ?? "—"} <small>KTS</small></strong></div><div><span>MAX SEA</span><strong className={r.maxSea !== null && r.maxSea > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.maxSea ?? "—"} <small>FT</small></strong></div><div><span>MAX TP</span><strong className={r.maxTp !== null && r.maxTp > criteria.tpMax ? "badNum" : "goodNum"}>{r.maxTp ?? "—"} <small>SEC</small></strong></div></div>{r.status !== "SUITABLE" && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}
-          </section>
+            <p>{file?.name || "StormGeo forecast"}</p>
+            <div className="homeLastAnalysisActions">
+              <button type="button" onClick={() => setActiveTab("analyze")}>Open analysis <b>→</b></button>
+              <button type="button" onClick={() => setActiveTab("insights")}>View insights <b>→</b></button>
+            </div>
+          </section> : <section className="homeHowItWorks">
+            <div><span>01</span><strong>Upload</strong><small>Choose a StormGeo PDF</small></div>
+            <div><span>02</span><strong>Analyze</strong><small>Check weather against your limits</small></div>
+            <div><span>03</span><strong>Decide</strong><small>Review workable periods</small></div>
+          </section>}
         </>}
 
         {activeTab === "analyze" && <>
@@ -428,6 +391,7 @@ export default function Page() {
       <nav className="bottomNav offshoreNav" aria-label="Main navigation">
         <button type="button" className={activeTab === "overview" ? "navItem active" : "navItem"} onClick={() => setActiveTab("overview")}><span>⌂</span><small>Home</small></button>
         <button type="button" className={activeTab === "analyze" ? "navItem active" : "navItem"} onClick={() => setActiveTab("analyze")}><span>▤</span><small>Analyze</small></button>
+        <button type="button" className={activeTab === "insights" ? "navItem active" : "navItem"} onClick={() => setActiveTab("insights")}><span>▥</span><small>Insights</small></button>
         <button type="button" className={activeTab === "settings" ? "navItem active" : "navItem"} onClick={() => setActiveTab("settings")}><span>⚙</span><small>Settings</small></button>
       </nav>
     </main>
