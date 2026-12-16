@@ -316,10 +316,8 @@ export default function Page() {
   if (showSplash) {
     return (
       <main className="geoSplash" aria-label="GeoStorm starting screen">
-        <div className="geoSplashBrand">
-          <div className="geoSplashLogo">≋</div>
-          <div><strong>GeoStorm</strong><span>OFFSHORE INTELLIGENCE</span></div>
-        </div>
+        <div className="geoSplashLogo" aria-hidden="true">≋</div>
+        <div className="geoSplashName"><strong>GeoStorm</strong><span>OFFSHORE INTELLIGENCE</span></div>
         <div className="geoSplashStatus"><i /> WEATHER CRITERIA ANALYSIS</div>
       </main>
     );

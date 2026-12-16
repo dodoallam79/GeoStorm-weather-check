@@ -1042,3 +1042,19 @@ body { background:#f3f7f8 !important; color:#102b38 !important; }
 .proVesselPhoto span { font-size:8px; font-weight:900; letter-spacing:1.7px; color:#8ce1df; }
 .proVesselPhoto strong { font-size:15px; letter-spacing:-.2px; }
 @media(min-width:600px) { .proVesselPhoto { height:250px; } }
+
+
+/* GeoStorm opening sequence: colour field, illuminated mark, then flowing wordmark. */
+.geoSplash { position:relative; overflow:hidden; isolation:isolate; gap:22px; background:radial-gradient(ellipse at 50% 42%,#14727b 0%,#0b4651 38%,#062b37 72%,#031923 100%); }
+.geoSplash:before { content:""; position:absolute; inset:-35% -60%; z-index:-1; background:linear-gradient(112deg,transparent 42%,rgba(255,255,255,.025) 47%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.045) 53%,transparent 59%); transform:translateX(-65%); animation:geoLightSweep 3.4s ease-in-out .35s infinite; }
+.geoSplashLogo { width:84px; height:84px; border-radius:50%; opacity:0; transform:scale(.72); background:radial-gradient(circle at 32% 26%,#4ad9d1 0%,#168e99 42%,#075465 76%); border:1px solid rgba(151,255,247,.72); box-shadow:0 0 0 8px rgba(60,220,211,.07),0 0 34px rgba(45,224,214,.42),inset 0 2px 14px rgba(255,255,255,.32); animation:geoLogoReveal .85s cubic-bezier(.2,.8,.2,1) .45s forwards,geoLogoPulse 3.2s ease-in-out 1.5s infinite; }
+.geoSplashName { display:flex; flex-direction:column; align-items:center; text-align:center; opacity:0; transform:translateY(18px); animation:geoNameFlow 1.1s cubic-bezier(.16,1,.3,1) 1.12s forwards; }
+.geoSplashName strong { display:block; font-size:clamp(36px,10vw,48px); line-height:1; letter-spacing:1.5px; font-weight:750; color:#f4ffff; text-shadow:0 0 24px rgba(91,236,226,.22); }
+.geoSplashName span { display:block; margin-top:12px; color:#a8d8d9; font-size:10px; letter-spacing:3px; font-weight:800; }
+.geoSplashStatus { opacity:0; animation:geoStatusIn .7s ease 1.9s forwards; }
+@keyframes geoLightSweep { 0%,15%{transform:translateX(-65%)} 75%,100%{transform:translateX(65%)} }
+@keyframes geoLogoReveal { to{opacity:1;transform:scale(1)} }
+@keyframes geoLogoPulse { 0%,100%{box-shadow:0 0 0 8px rgba(60,220,211,.07),0 0 34px rgba(45,224,214,.42),inset 0 2px 14px rgba(255,255,255,.32)} 50%{box-shadow:0 0 0 13px rgba(60,220,211,.035),0 0 48px rgba(45,224,214,.58),inset 0 2px 14px rgba(255,255,255,.38)} }
+@keyframes geoNameFlow { 0%{opacity:0;transform:translateY(18px);filter:blur(7px);letter-spacing:8px} 65%{opacity:1;filter:blur(0);letter-spacing:2px} 100%{opacity:1;transform:translateY(0);filter:blur(0);letter-spacing:1.5px} }
+@keyframes geoStatusIn { to{opacity:1} }
+@media(prefers-reduced-motion:reduce){.geoSplash:before,.geoSplashLogo,.geoSplashName,.geoSplashStatus{animation:none;opacity:1;transform:none;filter:none}}
