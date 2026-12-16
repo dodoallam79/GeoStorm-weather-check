@@ -316,41 +316,31 @@ export default function Page() {
 
       <div className="appContent offshoreContent">
         {activeTab === "overview" && <>
-          <section className="homeLanding">
-            <div className="homeLandingCopy">
-              <div className="eyebrow">OFFSHORE WEATHER INTELLIGENCE</div>
-              <h1>Make the weather<br/><span>work for you.</span></h1>
-              <p>Turn StormGeo forecasts into clear operational decisions.</p>
-              <button type="button" className="homePrimaryCta" onClick={() => setActiveTab("analyze")}>
-                <span>＋</span> Analyze a forecast
-              </button>
-              <button type="button" className="homeSecondaryCta" onClick={() => setActiveTab("settings")}>
-                <span>☷</span> Operating criteria <b>›</b>
-              </button>
-            </div>
-            <div className="homeLandingVisual">
-              <img src="/adnoc-s03.jpg" alt="Offshore support vessel" className="vesselPhoto" />
-              <div className="homeVisualCaption"><span>GEOSTORM</span><strong>Weather Criteria Checker</strong></div>
-            </div>
+          <section className="opsWelcome">
+            <div className="opsWelcomeMeta"><span className="opsLiveDot" /> OFFSHORE WEATHER INTELLIGENCE <span className="opsMetaLine" /> UAE · GST</div>
+            <h1>Make better<br/><span>weather decisions.</span></h1>
+            <p>Turn StormGeo forecast data into a clear operational picture for your offshore team.</p>
+            <button type="button" className="opsMainAction" onClick={() => setActiveTab("analyze")}><span className="opsActionIcon">＋</span><span><strong>Analyze forecast</strong><small>Upload a StormGeo PDF report</small></span><b>→</b></button>
+            <button type="button" className="opsCriteriaAction" onClick={() => setActiveTab("settings")}><span>☷</span> Configure operating limits <b>→</b></button>
           </section>
-
-          {data ? <section className="homeLastAnalysis">
-            <div className="homeLastAnalysisTop">
-              <div><div className="eyebrow">LATEST ANALYSIS</div><h2>Forecast analyzed</h2></div>
-              <span className="statusBadge statusGood">RESULT READY</span>
+          <section className="marineVisual" aria-label="Offshore marine intelligence illustration">
+            <div className="marineVisualTop"><span>MARINE CONDITIONS</span><span>LIVE WORKSPACE</span></div>
+            <div className="marineRadar">
+              <div className="radarOuter"><div className="radarInner"><i/><i/><i/><span className="radarSweep"/></div></div>
+              <div className="radarReadout"><span>GEOSTORM / 01</span><strong>OFFSHORE<br/>INTELLIGENCE</strong><small>FORECAST · LIMITS · DECISIONS</small></div>
             </div>
+            <div className="marineVisualFoot"><span>WIND</span><i/><span>SEA STATE</span><i/><span>WORKABILITY</span></div>
+          </section>
+          {data ? <section className="opsLatest">
+            <div className="opsSectionLabel">LATEST FORECAST REVIEW</div>
+            <div className="opsLatestHeading"><h2>Analysis available</h2><span className="statusBadge statusGood">READY</span></div>
             <p>{file?.name || "StormGeo forecast"}</p>
-            <div className="homeLastAnalysisActions">
-              <button type="button" onClick={() => setActiveTab("analyze")}>Open analysis <b>→</b></button>
-              <button type="button" onClick={() => setActiveTab("insights")}>View insights <b>→</b></button>
-            </div>
-          </section> : <section className="homeHowItWorks">
-            <div><span>01</span><strong>Upload</strong><small>Choose a StormGeo PDF</small></div>
-            <div><span>02</span><strong>Analyze</strong><small>Check weather against your limits</small></div>
-            <div><span>03</span><strong>Decide</strong><small>Review workable periods</small></div>
+            <div className="opsLatestActions"><button type="button" onClick={() => setActiveTab("analyze")}>Open analysis <b>↗</b></button><button type="button" onClick={() => setActiveTab("insights")}>View insights <b>↗</b></button></div>
+          </section> : <section className="opsWorkflow">
+            <div className="opsSectionLabel">A CLEARER WORKFLOW</div>
+            <div className="opsWorkflowSteps"><div><span>01</span><strong>Upload</strong><small>StormGeo PDF</small></div><div><span>02</span><strong>Evaluate</strong><small>Against your limits</small></div><div><span>03</span><strong>Decide</strong><small>Review work windows</small></div></div>
           </section>}
         </>}
-
         {activeTab === "analyze" && <>
           <section className="subpageHero"><div className="eyebrow">STORMGEO FORECAST ANALYZER</div><h1>Analysis Result</h1><p>{file ? file.name : "Upload a StormGeo forecast PDF to begin analysis."}</p></section>
           <section className="analysisUpload"><label className="primaryUpload"><input type="file" accept="application/pdf" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} />{busy ? "ANALYZING…" : file ? "REPLACE FORECAST PDF" : "＋ UPLOAD FORECAST PDF"}</label>{error && <pre className="errorBox">{error}</pre>}</section>
