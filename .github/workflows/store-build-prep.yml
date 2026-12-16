@@ -53,8 +53,8 @@ jobs:
           p = Path("android/variables.gradle")
           s = p.read_text()
           import re
-          s, a = re.subn(r"compileSdkVersion\\s*=\\s*\\d+", "compileSdkVersion = 36", s, count=1)
-          s, b = re.subn(r"targetSdkVersion\\s*=\\s*\\d+", "targetSdkVersion = 36", s, count=1)
+          s, a = re.subn(r"compileSdkVersion\s*=\s*\d+", "compileSdkVersion = 36", s, count=1)
+          s, b = re.subn(r"targetSdkVersion\s*=\s*\d+", "targetSdkVersion = 36", s, count=1)
           if a != 1 or b != 1:
               raise SystemExit("Could not safely set compileSdkVersion and targetSdkVersion to 36")
           p.write_text(s)
