@@ -273,7 +273,7 @@ export default function Page() {
       groups.set(row.date, [...(groups.get(row.date) || []), row]);
     }
     const selected: typeof periodRows = [];
-    for (const rows of groups.values()) {
+    for (const rows of Array.from(groups.values())) {
       if (!rows.length) continue;
       const atHour = (target: number) => rows.reduce((best, row) => {
         const hour = Number(row.time.slice(0, 2));
