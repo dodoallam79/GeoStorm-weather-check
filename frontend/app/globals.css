@@ -677,3 +677,6 @@ body { background: #07111f; }
 
 /* Keep the supplied vessel photograph sharp and fully visible on mobile. */
 .vesselPhoto { display:block; width:100%; height:100%; object-fit:contain; object-position:center; }
+
+/* Compact forecast timeline: show reference checks and changes only. */
+.periodCards { gap:12px; }

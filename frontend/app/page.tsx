@@ -261,6 +261,36 @@ export default function Page() {
     });
   }, [data, criteria]);
 
+  const timelineRows = useMemo(() => {
+    const groups = new Map<string, typeof periodRows>();
+    for (const row of periodRows) {
+      groups.set(row.date, [...(groups.get(row.date) || []), row]);
+    }
+    const selected: typeof periodRows = [];
+    for (const rows of groups.values()) {
+      if (!rows.length) continue;
+      const atHour = (target: number) => rows.reduce((best, row) => {
+        const hour = Number(row.time.slice(0, 2));
+        const bestHour = Number(best.time.slice(0, 2));
+        return Math.abs(hour - target) < Math.abs(bestHour - target) ? row : best;
+      }, rows[0]);
+      const chosen = new Map<string, typeof rows[number]>();
+      chosen.set(atHour(6).time, atHour(6));
+      chosen.set(atHour(18).time, atHour(18));
+      // If operating status changes during the day, show the two samples
+      // immediately around the first transition as well.
+      for (let i = 1; i < rows.length; i++) {
+        if (rows[i].pass !== rows[i - 1].pass) {
+          chosen.set(rows[i - 1].time, rows[i - 1]);
+          chosen.set(rows[i].time, rows[i]);
+          break;
+        }
+      }
+      selected.push(...Array.from(chosen.values()).sort((a,b) => a.time.localeCompare(b.time)));
+    }
+    return selected;
+  }, [periodRows]);
+
   return (
     <main className="appShell offshoreShell">
       <header className="appTopbar offshoreTopbar">
@@ -303,7 +333,7 @@ export default function Page() {
           <section className="criteriaStrip">
             <div><span>WIND · WS50M</span><strong>&lt; {criteria.ws50mMax} <small>KTS</small></strong></div>
             <div><span>SEA · HMAX</span><strong>≤ {criteria.hmaxMax} <small>FT</small></strong></div>
-            <div><span>PEAK PERIOD</span><strong>&lt; {criteria.tpMax} <small>SEC</small></strong></div>
+            <div><span>PEAK PERIOD</span><strong>≤ {criteria.tpMax} <small>SEC</small></strong></div>
           </section>
 
           <section className="uploadPanel offshoreUpload">
@@ -345,7 +375,7 @@ export default function Page() {
           </>}
           <div className="resultSegment"><button type="button" className={analysisView === "timeline" ? "selected" : ""} onClick={() => setAnalysisView("timeline")}>▦ Timeline</button><button type="button" className={analysisView === "summary" ? "selected" : ""} onClick={() => setAnalysisView("summary")}>▥ Summary</button><button type="button" className={analysisView === "details" ? "selected" : ""} onClick={() => setAnalysisView("details")}>▤ Details</button></div>
           {analysisView === "summary" ? <section className="contentPanel offshorePanel"><div className="panelHeading"><h2>Daily Summary</h2><span>{dailySummary.length} days</span></div>{dailySummary.map((r,i)=><div className="summaryLine" key={i}><b>{r.day} · {r.date}</b><span>{r.maxWind ?? "—"} kts</span><span>{r.maxSea ?? "—"} ft</span><strong className={r.status === "SUITABLE" ? "goodNum" : "badNum"}>{r.status === "SUITABLE" ? "GO" : "NO-GO"}</strong></div>)}</section> :
-          <section className="contentPanel offshorePanel"><div className="panelHeading"><div><div className="eyebrow">DETAILED CONDITIONS</div><h2>{analysisView === "details" ? "All forecast details" : "Operational timeline"}</h2></div><span>{periodRows.length} periods</span></div>{periodRows.length === 0 ? <div className="emptyState"><strong>No forecast loaded</strong><p>Upload a StormGeo PDF to view its weather periods.</p></div> : <div className="periodCards">{periodRows.map((r,i)=><article className="periodCard" key={i}><div className="periodCardTop"><div><strong>{r.day} · {r.date}</strong><span>{r.time} GST</span></div><span className={`statusBadge ${r.pass ? "statusGood" : "statusBad"}`}>{r.pass ? "GO" : "NO-GO"}</span></div><div className="periodMetrics"><div><span>WIND DIRECTION</span><strong>{r.dir}</strong></div><div><span>Ws50m</span><strong className={r.ws50m !== null && r.ws50m >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.ws50m !== null ? n1(r.ws50m) : "—"} <small>kn</small></strong></div><div><span>Hmax</span><strong className={r.hmax !== null && r.hmax > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.hmax !== null ? n1(r.hmax) : "—"} <small>ft</small></strong></div><div><span>Tp</span><strong className={r.tp !== null && r.tp > criteria.tpMax ? "badNum" : "goodNum"}>{r.tp !== null ? n1(r.tp) : "—"} <small>s</small></strong></div></div>{!r.pass && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}</section>}
+          <section className="contentPanel offshorePanel"><div className="panelHeading"><div><div className="eyebrow">DETAILED CONDITIONS</div><h2>{analysisView === "details" ? "All forecast details" : "Operational timeline"}</h2></div><span>{analysisView === "details" ? periodRows.length : timelineRows.length} periods</span></div>{periodRows.length === 0 ? <div className="emptyState"><strong>No forecast loaded</strong><p>Upload a StormGeo PDF to view its weather periods.</p></div> : <div className="periodCards">{(analysisView === "details" ? periodRows : timelineRows).map((r,i)=><article className="periodCard" key={i}><div className="periodCardTop"><div><strong>{r.day} · {r.date}</strong><span>{r.time} GST</span></div><span className={`statusBadge ${r.pass ? "statusGood" : "statusBad"}`}>{r.pass ? "GO" : "NO-GO"}</span></div><div className="periodMetrics"><div><span>WIND DIRECTION</span><strong>{r.dir}</strong></div><div><span>Ws50m</span><strong className={r.ws50m !== null && r.ws50m >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.ws50m !== null ? n1(r.ws50m) : "—"} <small>kn</small></strong></div><div><span>Hmax</span><strong className={r.hmax !== null && r.hmax > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.hmax !== null ? n1(r.hmax) : "—"} <small>ft</small></strong></div><div><span>Tp</span><strong className={r.tp !== null && r.tp > criteria.tpMax ? "badNum" : "goodNum"}>{r.tp !== null ? n1(r.tp) : "—"} <small>s</small></strong></div></div>{!r.pass && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}</section>}
           {data && <button type="button" className="exportReport" onClick={() => window.print()}>⇩ Export Report (PDF)</button>}
         </>}
         {activeTab === "insights" && <>
@@ -353,7 +383,7 @@ export default function Page() {
           {!data ? <section className="contentPanel offshorePanel"><div className="emptyState"><strong>No analysis available</strong><p>Analyze a StormGeo PDF to view trends and statistics.</p></div></section> : <>
             <section className="mobileStats offshoreStats"><article className="statCard"><span className="statLabel">OPERATIONAL DAYS</span><strong>{dailySummary.filter((r) => r.status === "SUITABLE").length} / {dailySummary.length}</strong></article><article className="statCard"><span className="statLabel">OPERATIONAL RATE</span><strong>{Math.round(dailySummary.filter((r) => r.status === "SUITABLE").length / Math.max(dailySummary.length,1) * 100)}%</strong></article></section>
             <section className="contentPanel offshorePanel"><div className="panelHeading"><h2>Daily operational status</h2><span>{dailySummary.length} days</span></div>{dailySummary.map((r,i)=><div className="insightBar" key={i}><span>{r.day} {r.date}</span><div><i style={{width: `${r.status === "SUITABLE" ? 100 : 0}%`}} /></div><b>{r.status === "SUITABLE" ? "OPERATIONAL" : "NOT OPERATIONAL"}</b></div>)}</section>
-            <section className="contentPanel offshorePanel"><div className="panelHeading"><div><div className="eyebrow">FORECAST EXTREMES</div><h2>Maximum weather conditions</h2></div><span>Full forecast</span></div>
+            <section className="contentPanel offshorePanel"><div className="panelHeading"><div><div className="eyebrow">EXTREME WEATHER WITHIN THE FORECASTED DURATION</div><h2>Maximum weather conditions</h2></div><span>Full forecast</span></div>
               <div className="maxWeatherGrid">
                 <article><span>MAX WIND · WS50M</span><strong>{data.points.some(p => p.ws50m_knots !== undefined) ? n1(Math.max(...data.points.map(p => p.ws50m_knots ?? -Infinity))) : "—"} <small>kn</small></strong><em>Direction: {(() => { const peak = data.points.filter(p => p.ws50m_knots !== undefined).reduce<Point | null>((best,p) => !best || (p.ws50m_knots ?? -Infinity) > (best.ws50m_knots ?? -Infinity) ? p : best, null); return peak?.dir || "Not available"; })()}</em></article>
                 <article><span>MAX SEA · HMAX</span><strong>{data.points.some(p => p.hmax_ft !== undefined) ? n1(Math.max(...data.points.map(p => p.hmax_ft ?? -Infinity))) : "—"} <small>ft</small></strong><em>Maximum forecast significant/individual sea height (Hmax)</em></article>
@@ -368,7 +398,7 @@ export default function Page() {
           <section className="contentPanel settingsPanel offshorePanel" ref={(el) => (panelRef.current = el)}><div className="panelHeading"><div><div className="eyebrow">THRESHOLD CONTROL</div><h2>Operating limits</h2></div><span className="windowMark">GST · UTC+4</span></div>
             <div className="settingsField"><label htmlFor="wind-limit">Maximum wind speed · Ws50m</label><div className="inputWithUnit"><input id="wind-limit" type="number" min="0" step="0.1" value={draftWs50m} onChange={(e) => setDraftWs50m(Number(e.target.value))}/><span>knots</span></div><small>Workable when wind is strictly below this limit.</small></div>
             <div className="settingsField"><label htmlFor="sea-limit">Maximum sea height · Hmax</label><div className="inputWithUnit"><input id="sea-limit" type="number" min="0" step="0.1" value={draftHmax} onChange={(e) => setDraftHmax(Number(e.target.value))}/><span>ft</span></div><small>Workable when Hmax is at or below this limit.</small></div>
-            <div className="criteriaPreview"><div><span>WIND LIMIT</span><strong>&lt; {criteria.ws50mMax} kts</strong></div><div><span>SEA LIMIT</span><strong>≤ {criteria.hmaxMax} ft</strong></div><div><span>PEAK PERIOD</span><strong>&lt; {criteria.tpMax} sec</strong></div></div>
+            <div className="criteriaPreview"><div><span>WIND LIMIT</span><strong>&lt; {criteria.ws50mMax} kts</strong></div><div><span>SEA LIMIT</span><strong>≤ {criteria.hmaxMax} ft</strong></div><div><span>PEAK PERIOD</span><strong>≤ {criteria.tpMax} sec</strong></div></div>
             <button className="saveCriteriaBtn" type="button" onClick={applyChanges}>SAVE OPERATING LIMITS{file ? " & RE-ANALYZE" : ""}</button>{error && <pre className="errorBox">{error}</pre>}
           </section>
           <section className="settingsNote"><strong>Assessment engine unchanged</strong><p>Wind, sea and peak-period evaluation retain their existing rules. Only the wind and sea thresholds are editable here.</p></section>
