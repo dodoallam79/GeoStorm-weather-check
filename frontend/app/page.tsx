@@ -352,7 +352,7 @@ export default function Page() {
                 <div className="proAsideFoot"><span>FORECAST ANALYSIS</span><strong>WIND <i/> SEA STATE <i/> WORKABILITY</strong></div>
               </div>
             </div>
-            <div className="proVesselPhoto"><img src="/adnoc-s03.jpg" alt="Offshore support vessel at sea" /><div><span>OFFSHORE OPERATIONS</span><strong>Weather. Vessel. Workability.</strong></div></div>
+            <div className="proVesselPhoto"><img src="/adnoc-s03.webp" alt="Offshore support vessel at sea" /><div><span>OFFSHORE OPERATIONS</span><strong>Weather. Vessel. Workability.</strong></div></div>
           </section>
           <section className="proSection">
             <div className="proSectionHead"><div><span className="proSectionKicker">OPERATIONS SNAPSHOT</span><h2>{data ? "Forecast assessment" : "Your workspace"}</h2></div><span className={data ? "proStatus proStatusReady" : "proStatus"}><i/>{data ? "ANALYSIS READY" : "AWAITING REPORT"}</span></div>
