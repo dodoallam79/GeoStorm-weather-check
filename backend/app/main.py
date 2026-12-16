@@ -56,7 +56,7 @@ async def analyze(
             detail="No forecast rows were detected. The PDF layout may not be supported.",
         )
 
-    # Tp remains a fixed developer-controlled rule: Tp < 5 seconds.
+    # Tp remains fixed at an inclusive maximum of 5 seconds (Tp <= 5).
     thresholds = Thresholds(
         ws50m_max_knots=ws50m_max_knots,
         hmax_max_ft=hmax_max_ft,

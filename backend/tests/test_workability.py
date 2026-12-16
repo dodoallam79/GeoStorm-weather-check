@@ -18,14 +18,15 @@ def test_hmax_limit_is_inclusive():
     assert not evaluate("2026-12-15T00:00:00+04:00", hmax=5.1)["pass"]
 
 
-def test_tp_limit_is_fixed_and_strict():
+def test_tp_limit_is_fixed_and_inclusive():
     assert evaluate("2026-12-15T00:00:00+04:00", tp=4.9)["pass"]
-    assert not evaluate("2026-12-15T00:00:00+04:00", tp=5)["pass"]
+    assert evaluate("2026-12-15T00:00:00+04:00", tp=5)["pass"]
+    assert not evaluate("2026-12-15T00:00:00+04:00", tp=5.1)["pass"]
 
 
 def test_all_three_criteria_must_pass():
     assert not evaluate("2026-12-15T00:00:00+04:00", wind=22, hmax=5, tp=4)["pass"]
-    assert not evaluate("2026-12-15T00:00:00+04:00", wind=21, hmax=5, tp=5)["pass"]
+    assert evaluate("2026-12-15T00:00:00+04:00", wind=21, hmax=5, tp=5)["pass"]
 
 
 def test_missing_values_fail_closed():

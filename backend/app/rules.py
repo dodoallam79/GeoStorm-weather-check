@@ -8,7 +8,7 @@ class Thresholds:
     # User-configurable work criteria
     ws50m_max_knots: float = 22.0
     hmax_max_ft: float = 5.0
-    # Developer-defined rule: Tp must remain strictly below 5 seconds.
+    # Peak period is inclusive: exactly 5 seconds remains within criteria.
     tp_max_s: float = 5.0
 
 

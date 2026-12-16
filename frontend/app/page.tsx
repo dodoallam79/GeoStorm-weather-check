@@ -247,6 +247,10 @@ export default function Page() {
             tp: p.tp_s,
           });
 
+      const withinCriteria =
+        (p.ws50m_knots === undefined || p.ws50m_knots < criteria.ws50mMax) &&
+        (p.hmax_ft === undefined || p.hmax_ft <= criteria.hmaxMax) &&
+        (p.tp_s === undefined || p.tp_s <= criteria.tpMax);
       return {
         date: ddmmFromISO(p.time),
         time: hhmmFromISO(p.time),
@@ -255,8 +259,10 @@ export default function Page() {
         ws50m: p.ws50m_knots ?? null,
         hmax: p.hmax_ft ?? null,
         tp: p.tp_s ?? null,
-        pass: p.pass,
-        reason,
+        pass: withinCriteria,
+        reason: withinCriteria ? "Within limits" : formatReason(criteria, {
+          ws50m: p.ws50m_knots, hmax: p.hmax_ft, tp: p.tp_s,
+        }),
       };
     });
   }, [data, criteria]);
