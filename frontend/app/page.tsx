@@ -206,7 +206,16 @@ export default function Page() {
       const maxWind = Math.max(...arr.map((x) => x.ws50m_knots ?? -Infinity));
       const maxSea = Math.max(...arr.map((x) => x.hmax_ft ?? -Infinity));
       const maxTp = Math.max(...arr.map((x) => x.tp_s ?? -Infinity));
-      const dayPass = arr.every((x) => x.pass);
+      // Recalculate the day from the same raw values and inclusive/exclusive
+      // limits used by the event cards; do not trust a possibly stale API flag.
+      const dayPass = arr.every((x) =>
+        x.ws50m_knots !== undefined &&
+        x.hmax_ft !== undefined &&
+        x.tp_s !== undefined &&
+        x.ws50m_knots < criteria.ws50mMax &&
+        x.hmax_ft <= criteria.hmaxMax &&
+        x.tp_s <= criteria.tpMax
+      );
 
       const reason = dayPass
         ? "Within limits"
