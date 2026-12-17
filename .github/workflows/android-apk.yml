@@ -75,7 +75,7 @@ jobs:
           from pathlib import Path
           p = Path("android/app/build.gradle")
           s = p.read_text()
-          s, count = re.subn(r'versionCode\\s+\\d+', f'versionCode {os.environ["BUILD_NUMBER"]}', s, count=1)
+          s, count = re.subn(r'versionCode\s+\d+', f'versionCode {os.environ["BUILD_NUMBER"]}', s, count=1)
           if count != 1:
               raise SystemExit("Could not locate Android versionCode in generated Gradle file")
           p.write_text(s)
