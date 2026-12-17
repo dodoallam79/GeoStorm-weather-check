@@ -2,6 +2,9 @@ name: Android app build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - mobile-app/geo-storm-ui
 
 jobs:
   build:
