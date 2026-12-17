@@ -224,12 +224,12 @@ export default function Page() {
       );
 
       const reason = dayPass
-        ? (lang === "ar" ? "ضمن الحدود" : "Within limits")
+        ? "Within limits"
         : formatReason(criteria, {
             ws50m: Number.isFinite(maxWind) ? maxWind : undefined,
             hmax: Number.isFinite(maxSea) ? maxSea : undefined,
             tp: Number.isFinite(maxTp) ? maxTp : undefined,
-          }, lang);
+          });
 
       return {
         day: dayNameFromISO(arr[0].time, "en-GB"),
@@ -249,7 +249,7 @@ export default function Page() {
     });
 
     return rows;
-  }, [data, criteria, lang]);
+  }, [data, criteria]);
 
   const periodRows = useMemo(() => {
     const pts = data?.points || [];
@@ -277,7 +277,7 @@ export default function Page() {
         pass: withinCriteria,
         reason: withinCriteria ? "Within limits" : formatReason(criteria, {
           ws50m: p.ws50m_knots, hmax: p.hmax_ft, tp: p.tp_s,
-        }, lang),
+        }),
       };
     });
   }, [data, criteria, lang]);
@@ -382,7 +382,7 @@ export default function Page() {
           </>}
           <div className="resultSegment"><button type="button" className={analysisView === "timeline" ? "selected" : ""} onClick={() => setAnalysisView("timeline")}>{"▦ Timeline"}</button><button type="button" className={analysisView === "summary" ? "selected" : ""} onClick={() => setAnalysisView("summary")}>{"▥ Summary"}</button><button type="button" className={analysisView === "details" ? "selected" : ""} onClick={() => setAnalysisView("details")}>{"▤ Details"}</button></div>
           {analysisView === "summary" ? <section className="contentPanel offshorePanel"><div className="panelHeading"><h2>{"Daily Summary"}</h2><span>{dailySummary.length} {"days"}</span></div>{dailySummary.map((r,i)=><div className="summaryLine" key={i}><b>{r.day} · {r.date}</b><span>{r.maxWind ?? "—"} kts</span><span>{r.maxSea ?? "—"} ft</span><strong className={r.status === "SUITABLE" ? "goodNum" : "badNum"}>{r.status === "SUITABLE" ? "GO" : "NO-GO"}</strong></div>)}</section> :
-          <section className="contentPanel offshorePanel"><div className="panelHeading"><div><div className="eyebrow">{"DETAILED CONDITIONS"}</div><h2>{analysisView === "details" ? "Selected forecast events" : "Operational timeline"}</h2></div><span>{timelineRows.length} {"events · max 5 per day"}</span></div>{periodRows.length === 0 ? <div className="emptyState"><strong>{"No forecast loaded"}</strong><p>{"Upload a StormGeo PDF to view its weather periods."}</p></div> : <div className="periodCards">{timelineRows.map((r,i)=><article className="periodCard" key={i}><div className="periodCardTop"><div><strong>{r.day} · {r.date}</strong><span>{r.time} GST</span></div><span className={`statusBadge ${r.pass ? "statusGood" : "statusBad"}`}>{r.pass ? "GO" : "NO-GO"}</span></div><div className="periodMetrics"><div><span>{"WIND DIRECTION"}</span><strong>{r.dir}</strong></div><div><span>Ws50m</span><strong className={r.ws50m !== null && r.ws50m >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.ws50m !== null ? n1(r.ws50m) : "—"} <small>{"kn"}</small></strong></div><div><span>Hmax</span><strong className={r.hmax !== null && r.hmax > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.hmax !== null ? n1(r.hmax) : "—"} <small>قدم</small></strong></div><div><span>Tp</span><strong className={r.tp !== null && r.tp > criteria.tpMax ? "badNum" : "goodNum"}>{r.tp !== null ? n1(r.tp) : "—"} <small>ث</small></strong></div></div>{!r.pass && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}</section>}
+          <section className="contentPanel offshorePanel"><div className="panelHeading"><div><div className="eyebrow">{"DETAILED CONDITIONS"}</div><h2>{analysisView === "details" ? "Selected forecast events" : "Operational timeline"}</h2></div><span>{timelineRows.length} {"events · max 5 per day"}</span></div>{periodRows.length === 0 ? <div className="emptyState"><strong>{"No forecast loaded"}</strong><p>{"Upload a StormGeo PDF to view its weather periods."}</p></div> : <div className="periodCards">{timelineRows.map((r,i)=><article className="periodCard" key={i}><div className="periodCardTop"><div><strong>{r.day} · {r.date}</strong><span>{r.time} GST</span></div><span className={`statusBadge ${r.pass ? "statusGood" : "statusBad"}`}>{r.pass ? "GO" : "NO-GO"}</span></div><div className="periodMetrics"><div><span>{"WIND DIRECTION"}</span><strong>{r.dir}</strong></div><div><span>Ws50m</span><strong className={r.ws50m !== null && r.ws50m >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.ws50m !== null ? n1(r.ws50m) : "—"} <small>{"kn"}</small></strong></div><div><span>Hmax</span><strong className={r.hmax !== null && r.hmax > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.hmax !== null ? n1(r.hmax) : "—"} <small>ft</small></strong></div><div><span>Tp</span><strong className={r.tp !== null && r.tp > criteria.tpMax ? "badNum" : "goodNum"}>{r.tp !== null ? n1(r.tp) : "—"} <small>s</small></strong></div></div>{!r.pass && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}</section>}
 
         </>}
         {activeTab === "insights" && <>
