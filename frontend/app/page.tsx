@@ -354,11 +354,15 @@ export default function Page() {
           </section>
           <section className="proSection">
             <div className="proSectionHead"><div><span className="proSectionKicker">OPERATIONS SNAPSHOT</span><h2>{data ? "Forecast assessment" : "Your workspace"}</h2></div><span className={data ? "proStatus proStatusReady" : "proStatus"}><i/>{data ? "ANALYSIS READY" : "AWAITING REPORT"}</span></div>
-            <div className="proMetricGrid">
-              <article className="proMetric"><span>FORECAST POINTS</span><strong>{data ? data.count_points : "—"}</strong><small>{data ? "Evaluated time periods" : "No report loaded"}</small></article>
-              <article className="proMetric"><span>WORKABLE PERIODS</span><strong>{data ? workableCount : "—"}</strong><small>{data ? "Within configured limits" : "Available after analysis"}</small></article>
-              <article className="proMetric"><span>RESTRICTED PERIODS</span><strong>{data ? notWorkableCount : "—"}</strong><small>{data ? "Outside configured limits" : "Available after analysis"}</small></article>
-            </div>
+            {data ? (
+              <div className="proMetricGrid">
+                <article className="proMetric"><span>FORECAST POINTS</span><strong>{data.count_points}</strong><small>Evaluated time periods</small></article>
+                <article className="proMetric"><span>WORKABLE PERIODS</span><strong>{workableCount}</strong><small>Within configured limits</small></article>
+                <article className="proMetric"><span>RESTRICTED PERIODS</span><strong>{notWorkableCount}</strong><small>Outside configured limits</small></article>
+              </div>
+            ) : (
+              <div className="proMetricEmpty" role="status" dir="rtl">مفيش تقرير مرفوع</div>
+            )}
           </section>
           {data ? <section className="proReportCard">
             <div className="proReportTop"><div><span className="proSectionKicker">MOST RECENT REPORT</span><h2>Forecast assessment</h2></div><span className="proReportReady">READY</span></div>
