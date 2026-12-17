@@ -60,6 +60,27 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Restore persistent Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: geostorm-debug-signing-v1
+
+      - name: Set increasing Android version code
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          python - <<'PY'
+          import os, re
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          s, count = re.subn(r'versionCode\\s+\\d+', f'versionCode {os.environ["BUILD_NUMBER"]}', s, count=1)
+          if count != 1:
+              raise SystemExit("Could not locate Android versionCode in generated Gradle file")
+          p.write_text(s)
+          PY
+
       - name: Build debug APK
         working-directory: frontend/android
         run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
