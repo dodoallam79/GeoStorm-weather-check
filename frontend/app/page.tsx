@@ -66,18 +66,18 @@ function n1(x: number) {
   return Number.isFinite(x) ? Number(x.toFixed(1)) : x;
 }
 
-function formatReason(criteria: Criteria, v: { ws50m?: number; hmax?: number; tp?: number }, lang: "en" | "ar" = "en") {
+function formatReason(criteria: Criteria, v: { ws50m?: number; hmax?: number; tp?: number }, ) {
   const parts: string[] = [];
   if (v.hmax !== undefined && Number.isFinite(v.hmax) && v.hmax > criteria.hmaxMax) {
-    parts.push(lang === "ar" ? `البحر ${n1(v.hmax)}>${criteria.hmaxMax} قدم` : `Sea ${n1(v.hmax)}>${criteria.hmaxMax}ft`);
+    parts.push(`Sea ${n1(v.hmax)}>${criteria.hmaxMax}ft`);
   }
   if (v.tp !== undefined && Number.isFinite(v.tp) && v.tp > criteria.tpMax) {
-    parts.push(lang === "ar" ? `زمن الموج ${n1(v.tp)}>${criteria.tpMax} ث` : `Tp ${n1(v.tp)}>${criteria.tpMax}s`);
+    parts.push(`Tp ${n1(v.tp)}>${criteria.tpMax}s`);
   }
   if (v.ws50m !== undefined && Number.isFinite(v.ws50m) && v.ws50m >= criteria.ws50mMax) {
-    parts.push(lang === "ar" ? `الرياح ${n1(v.ws50m)}≥${criteria.ws50mMax} عقدة` : `Wind ${n1(v.ws50m)}≥${criteria.ws50mMax}kts`);
+    parts.push(`Wind ${n1(v.ws50m)}≥${criteria.ws50mMax}kts`);
   }
-  return parts.length ? parts.join(lang === "ar" ? "، " : ", ") : lang === "ar" ? "ضمن الحدود" : "Within limits";
+  return parts.length ? parts.join(", ") : "Within limits";
 }
 
 export default function Page() {
@@ -89,22 +89,7 @@ export default function Page() {
   const [activeTab, setActiveTab] = useState<"overview" | "analyze" | "settings" | "insights">("overview");
   const [analysisView, setAnalysisView] = useState<"timeline" | "summary" | "details">("timeline");
   const [showSplash, setShowSplash] = useState(true);
-  const [lang, setLang] = useState<"en" | "ar">("en");
-  const t = (en: string, ar: string) => lang === "ar" ? ar : en;
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("geoStormLanguage");
-      if (saved === "ar" || saved === "en") setLang(saved);
-    } catch {}
-  }, []);
-
-  function changeLanguage(next: "en" | "ar") {
-    setLang(next);
-    try { localStorage.setItem("geoStormLanguage", next); } catch {}
-  }
-
-  useEffect(() => {
+    useEffect(() => {
     const splashTimer = window.setTimeout(() => setShowSplash(false), 3200);
     return () => window.clearTimeout(splashTimer);
   }, []);
@@ -329,7 +314,7 @@ export default function Page() {
 
   if (showSplash) {
     return (
-      <main className="geoSplash" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} aria-label={t("GeoStorm starting screen","شاشة بدء جيوستورم")}>
+      <main className="geoSplash" lang="en" dir="ltr" aria-label={t("GeoStorm starting screen","شاشة بدء جيوستورم")}>
         <div className="geoSplashLogo" aria-hidden="true">≋</div>
         <div className="geoSplashName"><strong>GeoStorm</strong><span>{t("OFFSHORE INTELLIGENCE","ذكاء العمليات البحرية")}</span></div>
         <div className="geoSplashStatus"><i /> {t("WEATHER CRITERIA ANALYSIS","تحليل معايير الطقس")}</div>
@@ -338,10 +323,10 @@ export default function Page() {
   }
 
   return (
-    <main className="appShell offshoreShell" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
+    <main className="appShell offshoreShell" dir="ltr" lang="en">
       <header className="appTopbar offshoreTopbar">
         <div className="appBrand"><div className="appLogo">≋</div><div><div className="appName">{t("GeoStorm criteria analysis","جيوستورم لتحليل المعايير")}</div><div className="appSubtitle">{t("OFFSHORE INTELLIGENCE","ذكاء العمليات البحرية")}</div></div></div>
-        <div className="topbarActions"><button type="button" className="languageToggle" onClick={() => changeLanguage(lang === "en" ? "ar" : "en")}>{lang === "en" ? "العربية" : "English"}</button><div className={busy ? "connectionState isBusy" : "connectionState"}><span className="connectionDot" />{busy ? t("ANALYZING","جارٍ التحليل") : t("SYSTEM READY","النظام جاهز")}</div></div>
+        <div className="topbarActions"><div className={busy ? "connectionState isBusy" : "connectionState"}><span className="connectionDot" />{busy ? t("ANALYZING","جارٍ التحليل") : t("SYSTEM READY","النظام جاهز")}</div></div>
       </header>
 
       <div className="appContent offshoreContent">
@@ -375,7 +360,7 @@ export default function Page() {
                 <article className="proMetric"><span>{t("RESTRICTED PERIODS","فترات مقيّدة")}</span><strong>{notWorkableCount}</strong><small>{t("Outside configured limits","خارج الحدود المحددة")}</small></article>
               </div>
             ) : (
-              <div className="proMetricEmpty" role="status" dir="rtl">مفيش تقرير مرفوع</div>
+              <div className="proMetricEmpty" role="status">No report uploaded</div>
             )}
           </section>
           {data ? <section className="proReportCard">
