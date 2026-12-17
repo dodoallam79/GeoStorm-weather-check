@@ -255,12 +255,12 @@ export default function Page() {
     const pts = data?.points || [];
     return pts.map((p) => {
       const reason = p.pass
-        ? (lang === "ar" ? "ضمن الحدود" : "Within limits")
+        ? ("Within limits")
         : formatReason(criteria, {
             ws50m: p.ws50m_knots,
             hmax: p.hmax_ft,
             tp: p.tp_s,
-          }, lang);
+          });
 
       const withinCriteria =
         (p.ws50m_knots === undefined || p.ws50m_knots < criteria.ws50mMax) &&
@@ -280,7 +280,7 @@ export default function Page() {
         }),
       };
     });
-  }, [data, criteria, lang]);
+  }, [data, criteria]);
 
   const timelineRows = useMemo(() => {
     const groups = new Map<string, typeof periodRows>();
@@ -393,8 +393,8 @@ export default function Page() {
             <section className="contentPanel offshorePanel"><div className="panelHeading"><div><div className="eyebrow">{"EXTREME WEATHER WITHIN THE FORECASTED DURATION"}</div><h2>{"Maximum weather conditions"}</h2></div><span>{"Full forecast"}</span></div>
               <div className="maxWeatherGrid">
                 <article><span>{"MAX WIND · WS50M"}</span><strong>{data.points.some(p => p.ws50m_knots !== undefined) ? n1(Math.max(...data.points.map(p => p.ws50m_knots ?? -Infinity))) : "—"} <small>{"kn"}</small></strong><em>{"Direction:"} {(() => { const peak = data.points.filter(p => p.ws50m_knots !== undefined).reduce<Point | null>((best,p) => !best || (p.ws50m_knots ?? -Infinity) > (best.ws50m_knots ?? -Infinity) ? p : best, null); return peak?.dir || "Not available"; })()}</em></article>
-                <article><span>{"MAX SEA · HMAX"}</span><strong>{data.points.some(p => p.hmax_ft !== undefined) ? n1(Math.max(...data.points.map(p => p.hmax_ft ?? -Infinity))) : "—"} <small>قدم</small></strong><em>{"Maximum forecast significant/individual sea height (Hmax)"}</em></article>
-                <article><span>{"MAX PEAK PERIOD · TP"}</span><strong>{data.points.some(p => p.tp_s !== undefined) ? n1(Math.max(...data.points.map(p => p.tp_s ?? -Infinity))) : "—"} <small>ث</small></strong><em>{"Peak wave period"}</em></article>
+                <article><span>{"MAX SEA · HMAX"}</span><strong>{data.points.some(p => p.hmax_ft !== undefined) ? n1(Math.max(...data.points.map(p => p.hmax_ft ?? -Infinity))) : "—"} <small>ft</small></strong><em>{"Maximum forecast significant/individual sea height (Hmax)"}</em></article>
+                <article><span>{"MAX PEAK PERIOD · TP"}</span><strong>{data.points.some(p => p.tp_s !== undefined) ? n1(Math.max(...data.points.map(p => p.tp_s ?? -Infinity))) : "—"} <small>s</small></strong><em>{"Peak wave period"}</em></article>
               </div>
               <p className="insightNote">{"Wind direction is shown at the forecast period with the highest Ws50m. Wave direction is not currently provided by the PDF data extracted by GeoStorm."}</p>
             </section>
