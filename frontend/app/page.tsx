@@ -212,18 +212,20 @@ export default function Page() {
       const maxWind = Math.max(...arr.map((x) => x.ws50m_knots ?? -Infinity));
       const maxSea = Math.max(...arr.map((x) => x.hmax_ft ?? -Infinity));
       const maxTp = Math.max(...arr.map((x) => x.tp_s ?? -Infinity));
-      // Recalculate the day from the same raw values and inclusive/exclusive
-      // limits used by the event cards; do not trust a possibly stale API flag.
-      const dayPass = arr.every((x) =>
-        x.ws50m_knots !== undefined &&
-        x.hmax_ft !== undefined &&
-        x.tp_s !== undefined &&
-        x.ws50m_knots < criteria.ws50mMax &&
-        x.hmax_ft <= criteria.hmaxMax &&
-        x.tp_s <= criteria.tpMax
-      );
+      // A day is partially operational when at least one forecast event passes
+      // but another event on the same day exceeds an operating limit.
+      const operationalEvents = arr.filter((x) =>
+        (x.ws50m_knots === undefined || x.ws50m_knots < criteria.ws50mMax) &&
+        (x.hmax_ft === undefined || x.hmax_ft <= criteria.hmaxMax) &&
+        (x.tp_s === undefined || x.tp_s <= criteria.tpMax)
+      ).length;
+      const status = operationalEvents === arr.length
+        ? "SUITABLE"
+        : operationalEvents > 0
+          ? "PARTIALLY SUITABLE"
+          : "NOT SUITABLE";
 
-      const reason = dayPass
+      const reason = operationalEvents === arr.length
         ? "Within limits"
         : formatReason(criteria, {
             ws50m: Number.isFinite(maxWind) ? maxWind : undefined,
@@ -237,7 +239,10 @@ export default function Page() {
         maxWind: Number.isFinite(maxWind) ? n1(maxWind) : null,
         maxSea: Number.isFinite(maxSea) ? n1(maxSea) : null,
         maxTp: Number.isFinite(maxTp) ? n1(maxTp) : null,
-        status: dayPass ? "SUITABLE" : "NOT SUITABLE",
+        status,
+        operationalEvents,
+        totalEvents: arr.length,
+        operationalRate: arr.length ? operationalEvents / arr.length : 0,
         reason,
       };
     });
@@ -290,6 +295,11 @@ export default function Page() {
     const selected: typeof periodRows = [];
     for (const rows of Array.from(groups.values())) {
       if (!rows.length) continue;
+      // Preserve every forecast event when there are five or fewer in a day.
+      if (rows.length <= 5) {
+        selected.push(...rows);
+        continue;
+      }
       const atHour = (target: number) => rows.reduce((best, row) => {
         const hour = Number(row.time.slice(0, 2));
         const bestHour = Number(best.time.slice(0, 2));
@@ -298,8 +308,7 @@ export default function Page() {
       const chosen = new Map<string, typeof rows[number]>();
       chosen.set(atHour(6).time, atHour(6));
       chosen.set(atHour(18).time, atHour(18));
-      // If operating status changes during the day, show the two samples
-      // immediately around the first transition as well.
+      // Include the first operational-status transition, without exceeding five events.
       for (let i = 1; i < rows.length; i++) {
         if (rows[i].pass !== rows[i - 1].pass) {
           chosen.set(rows[i - 1].time, rows[i - 1]);
@@ -307,7 +316,7 @@ export default function Page() {
           break;
         }
       }
-      selected.push(...Array.from(chosen.values()).sort((a,b) => a.time.localeCompare(b.time)));
+      selected.push(...Array.from(chosen.values()).sort((a,b) => a.time.localeCompare(b.time)).slice(0, 5));
     }
     return selected;
   }, [periodRows]);
@@ -377,11 +386,11 @@ export default function Page() {
           <section className="subpageHero"><div className="eyebrow">{"STORMGEO FORECAST ANALYZER"}</div><h1>{"Analysis Result"}</h1><p>{file ? file.name : "Upload a StormGeo forecast PDF to begin analysis."}</p></section>
           <section className="analysisUpload"><label className="primaryUpload"><input type="file" accept="application/pdf" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} />{busy ? "ANALYZING…" : file ? "REPLACE FORECAST PDF" : "＋ UPLOAD FORECAST PDF"}</label>{error && <pre className="errorBox">{error}</pre>}</section>
           {data && <>
-            <section className="resultGaugePanel"><div className="gaugeRing" style={{"--progress": `${Math.round(dailySummary.filter((r) => r.status === "SUITABLE").length / Math.max(dailySummary.length,1) * 100)}%`} as React.CSSProperties}><div><strong>{Math.round(dailySummary.filter((r) => r.status === "SUITABLE").length / Math.max(dailySummary.length,1) * 100)}%</strong><b>{"Operational days"}</b><small>{dailySummary.filter((r) => r.status === "SUITABLE").length} of {dailySummary.length} {"forecast days"}</small></div></div></section>
+            <section className="resultGaugePanel"><div className="gaugeRing" style={{"--progress": `${Math.round(dailySummary.filter((r) => r.status !== "NOT SUITABLE").length / Math.max(dailySummary.length,1) * 100)}%`} as React.CSSProperties}><div><strong>{Math.round(dailySummary.filter((r) => r.status === "SUITABLE").length / Math.max(dailySummary.length,1) * 100)}%</strong><b>{"Operational days"}</b><small>{dailySummary.filter((r) => r.status === "SUITABLE").length} of {dailySummary.length} {"forecast days"}</small></div></div></section>
             
           </>}
           <div className="resultSegment"><button type="button" className={analysisView === "timeline" ? "selected" : ""} onClick={() => setAnalysisView("timeline")}>{"▦ Timeline"}</button><button type="button" className={analysisView === "summary" ? "selected" : ""} onClick={() => setAnalysisView("summary")}>{"▥ Summary"}</button><button type="button" className={analysisView === "details" ? "selected" : ""} onClick={() => setAnalysisView("details")}>{"▤ Details"}</button></div>
-          {analysisView === "summary" ? <section className="contentPanel offshorePanel"><div className="panelHeading"><h2>{"Daily Summary"}</h2><span>{dailySummary.length} {"days"}</span></div>{dailySummary.map((r,i)=><div className="summaryLine" key={i}><b>{r.day} · {r.date}</b><span>{r.maxWind ?? "—"} kts</span><span>{r.maxSea ?? "—"} ft</span><strong className={r.status === "SUITABLE" ? "goodNum" : "badNum"}>{r.status === "SUITABLE" ? "GO" : "NO-GO"}</strong></div>)}</section> :
+          {analysisView === "summary" ? <section className="contentPanel offshorePanel"><div className="panelHeading"><h2>{"Daily Summary"}</h2><span>{dailySummary.length} {"days"}</span></div>{dailySummary.map((r,i)=><div className="summaryLine" key={i}><b>{r.day} · {r.date}</b><span>{r.maxWind ?? "—"} kts</span><span>{r.maxSea ?? "—"} ft</span><strong className={r.status === "SUITABLE" ? "goodNum" : "badNum"}>{r.status === "SUITABLE" ? "GO" : r.status === "PARTIALLY SUITABLE" ? "PARTIAL" : "NO-GO"}</strong></div>)}</section> :
           <section className="contentPanel offshorePanel"><div className="panelHeading"><div><div className="eyebrow">{"DETAILED CONDITIONS"}</div><h2>{analysisView === "details" ? "Selected forecast events" : "Operational timeline"}</h2></div><span>{timelineRows.length} {"events · max 5 per day"}</span></div>{periodRows.length === 0 ? <div className="emptyState"><strong>{"No forecast loaded"}</strong><p>{"Upload a StormGeo PDF to view its weather periods."}</p></div> : <div className="periodCards">{timelineRows.map((r,i)=><article className="periodCard" key={i}><div className="periodCardTop"><div><strong>{r.day} · {r.date}</strong><span>{r.time} GST</span></div><span className={`statusBadge ${r.pass ? "statusGood" : "statusBad"}`}>{r.pass ? "GO" : "NO-GO"}</span></div><div className="periodMetrics"><div><span>{"WIND DIRECTION"}</span><strong>{r.dir}</strong></div><div><span>Ws50m</span><strong className={r.ws50m !== null && r.ws50m >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.ws50m !== null ? n1(r.ws50m) : "—"} <small>{"kn"}</small></strong></div><div><span>Hmax</span><strong className={r.hmax !== null && r.hmax > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.hmax !== null ? n1(r.hmax) : "—"} <small>ft</small></strong></div><div><span>Tp</span><strong className={r.tp !== null && r.tp > criteria.tpMax ? "badNum" : "goodNum"}>{r.tp !== null ? n1(r.tp) : "—"} <small>s</small></strong></div></div>{!r.pass && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}</section>}
 
         </>}
@@ -389,7 +398,7 @@ export default function Page() {
           <section className="subpageHero"><div className="eyebrow">{"TRENDS &amp; STATISTICS"}</div><h1>{"Insights"}</h1><p>{"Weather patterns across the analyzed forecast."}</p></section>
           {!data ? <section className="contentPanel offshorePanel"><div className="emptyState"><strong>{"No analysis available"}</strong><p>{"Analyze a StormGeo PDF to view trends and statistics."}</p></div></section> : <>
             <section className="mobileStats offshoreStats"><article className="statCard"><span className="statLabel">{"OPERATIONAL DAYS"}</span><strong>{dailySummary.filter((r) => r.status === "SUITABLE").length} / {dailySummary.length}</strong></article><article className="statCard"><span className="statLabel">{"OPERATIONAL RATE"}</span><strong>{Math.round(dailySummary.filter((r) => r.status === "SUITABLE").length / Math.max(dailySummary.length,1) * 100)}%</strong></article></section>
-            <section className="contentPanel offshorePanel"><div className="panelHeading"><h2>{"Daily operational status"}</h2><span>{dailySummary.length} {"days"}</span></div>{dailySummary.map((r,i)=><div className="insightBar" key={i}><span>{r.day} {r.date}</span><div><i style={{width: `${r.status === "SUITABLE" ? 100 : 0}%`}} /></div><b>{r.status === "SUITABLE" ? "OPERATIONAL" : "NOT OPERATIONAL"}</b></div>)}</section>
+            <section className="contentPanel offshorePanel"><div className="panelHeading"><h2>{"Daily operational status"}</h2><span>{dailySummary.length} {"days"}</span></div>{dailySummary.map((r,i)=><div className="insightBar" key={i}><span>{r.day} {r.date}</span><div><i style={{width: `${r.operationalRate * 100}%`}} /></div><b>{r.status === "SUITABLE" ? "OPERATIONAL" : r.status === "PARTIALLY SUITABLE" ? "PARTIALLY OPERATIONAL" : "NOT OPERATIONAL"}</b></div>)}</section>
             <section className="contentPanel offshorePanel"><div className="panelHeading"><div><div className="eyebrow">{"EXTREME WEATHER WITHIN THE FORECASTED DURATION"}</div><h2>{"Maximum weather conditions"}</h2></div><span>{"Full forecast"}</span></div>
               <div className="maxWeatherGrid">
                 <article><span>{"MAX WIND · WS50M"}</span><strong>{data.points.some(p => p.ws50m_knots !== undefined) ? n1(Math.max(...data.points.map(p => p.ws50m_knots ?? -Infinity))) : "—"} <small>{"kn"}</small></strong><em>{"Direction:"} {(() => { const peak = data.points.filter(p => p.ws50m_knots !== undefined).reduce<Point | null>((best,p) => !best || (p.ws50m_knots ?? -Infinity) > (best.ws50m_knots ?? -Infinity) ? p : best, null); return peak?.dir || "Not available"; })()}</em></article>
