@@ -239,7 +239,7 @@ export default function Page() {
       );
 
       const reason = dayPass
-        ? "Within limits"
+        ? (lang === "ar" ? "ضمن الحدود" : "Within limits")
         : formatReason(criteria, {
             ws50m: Number.isFinite(maxWind) ? maxWind : undefined,
             hmax: Number.isFinite(maxSea) ? maxSea : undefined,
@@ -270,7 +270,7 @@ export default function Page() {
     const pts = data?.points || [];
     return pts.map((p) => {
       const reason = p.pass
-        ? "Within limits"
+        ? (lang === "ar" ? "ضمن الحدود" : "Within limits")
         : formatReason(criteria, {
             ws50m: p.ws50m_knots,
             hmax: p.hmax_ft,
