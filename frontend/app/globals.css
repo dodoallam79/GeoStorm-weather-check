@@ -1138,3 +1138,21 @@ body { background:#f3f7f8 !important; color:#102b38 !important; }
   color: #f7fbff !important;
   opacity: 1 !important;
 }
+
+
+/* Empty report state for the three overview metrics. */
+.proMetricEmpty {
+  grid-column: 1 / -1;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  border: 1px dashed #b9cbd0;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #58737d;
+  font-size: 14px;
+  font-weight: 750;
+  text-align: center;
+}
