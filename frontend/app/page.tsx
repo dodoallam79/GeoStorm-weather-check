@@ -66,18 +66,18 @@ function n1(x: number) {
   return Number.isFinite(x) ? Number(x.toFixed(1)) : x;
 }
 
-function formatReason(criteria: Criteria, v: { ws50m?: number; hmax?: number; tp?: number }) {
+function formatReason(criteria: Criteria, v: { ws50m?: number; hmax?: number; tp?: number }, lang: "en" | "ar" = "en") {
   const parts: string[] = [];
   if (v.hmax !== undefined && Number.isFinite(v.hmax) && v.hmax > criteria.hmaxMax) {
-    parts.push(`Sea ${n1(v.hmax)}>${criteria.hmaxMax}ft`);
+    parts.push(lang === "ar" ? `البحر ${n1(v.hmax)}>${criteria.hmaxMax} قدم` : `Sea ${n1(v.hmax)}>${criteria.hmaxMax}ft`);
   }
   if (v.tp !== undefined && Number.isFinite(v.tp) && v.tp > criteria.tpMax) {
-    parts.push(`Tp ${n1(v.tp)}>${criteria.tpMax}s`);
+    parts.push(lang === "ar" ? `زمن الموج ${n1(v.tp)}>${criteria.tpMax} ث` : `Tp ${n1(v.tp)}>${criteria.tpMax}s`);
   }
   if (v.ws50m !== undefined && Number.isFinite(v.ws50m) && v.ws50m >= criteria.ws50mMax) {
-    parts.push(`Wind ${n1(v.ws50m)}≥${criteria.ws50mMax}kts`);
+    parts.push(lang === "ar" ? `الرياح ${n1(v.ws50m)}≥${criteria.ws50mMax} عقدة` : `Wind ${n1(v.ws50m)}≥${criteria.ws50mMax}kts`);
   }
-  return parts.length ? parts.join(", ") : "Within limits";
+  return parts.length ? parts.join(lang === "ar" ? "، " : ", ") : lang === "ar" ? "ضمن الحدود" : "Within limits";
 }
 
 export default function Page() {
@@ -244,7 +244,7 @@ export default function Page() {
             ws50m: Number.isFinite(maxWind) ? maxWind : undefined,
             hmax: Number.isFinite(maxSea) ? maxSea : undefined,
             tp: Number.isFinite(maxTp) ? maxTp : undefined,
-          });
+          }, lang);
 
       return {
         day: dayNameFromISO(arr[0].time, lang === "ar" ? "ar-AE" : "en-GB"),
@@ -275,7 +275,7 @@ export default function Page() {
             ws50m: p.ws50m_knots,
             hmax: p.hmax_ft,
             tp: p.tp_s,
-          });
+          }, lang);
 
       const withinCriteria =
         (p.ws50m_knots === undefined || p.ws50m_knots < criteria.ws50mMax) &&
@@ -292,7 +292,7 @@ export default function Page() {
         pass: withinCriteria,
         reason: withinCriteria ? "Within limits" : formatReason(criteria, {
           ws50m: p.ws50m_knots, hmax: p.hmax_ft, tp: p.tp_s,
-        }),
+        }, lang),
       };
     });
   }, [data, criteria, lang]);
@@ -379,7 +379,7 @@ export default function Page() {
             )}
           </section>
           {data ? <section className="proReportCard">
-            <div className="proReportTop"><div><span className="proSectionKicker">{t("MOST RECENT REPORT","أحدث تقرير")}</span><h2>Forecast assessment</h2></div><span className="proReportReady">{t("READY","جاهز")}</span></div>
+            <div className="proReportTop"><div><span className="proSectionKicker">{t("MOST RECENT REPORT","أحدث تقرير")}</span><h2>{t("Forecast assessment","تقييم التوقعات")}</h2></div><span className="proReportReady">{t("READY","جاهز")}</span></div>
             <p>{file?.name || t("StormGeo forecast","توقعات StormGeo")}</p>
             <div className="proReportActions"><button type="button" onClick={() => setActiveTab("analyze")}>{t("Open assessment","فتح التقييم")} <b>↗</b></button><button type="button" onClick={() => setActiveTab("insights")}>{t("Explore insights","عرض التحليلات")} <b>↗</b></button></div>
           </section> : <section className="proProcess">
@@ -396,8 +396,8 @@ export default function Page() {
             
           </>}
           <div className="resultSegment"><button type="button" className={analysisView === "timeline" ? "selected" : ""} onClick={() => setAnalysisView("timeline")}>{t("▦ Timeline","▦ الخط الزمني")}</button><button type="button" className={analysisView === "summary" ? "selected" : ""} onClick={() => setAnalysisView("summary")}>{t("▥ Summary","▥ الملخص")}</button><button type="button" className={analysisView === "details" ? "selected" : ""} onClick={() => setAnalysisView("details")}>{t("▤ Details","▤ التفاصيل")}</button></div>
-          {analysisView === "summary" ? <section className="contentPanel offshorePanel"><div className="panelHeading"><h2>{t("Daily Summary","الملخص اليومي")}</h2><span>{dailySummary.length} {t("days","أيام")}</span></div>{dailySummary.map((r,i)=><div className="summaryLine" key={i}><b>{r.day} · {r.date}</b><span>{r.maxWind ?? "—"} kts</span><span>{r.maxSea ?? "—"} ft</span><strong className={r.status === "SUITABLE" ? "goodNum" : "badNum"}>{r.status === "SUITABLE" ? "GO" : "NO-GO"}</strong></div>)}</section> :
-          <section className="contentPanel offshorePanel"><div className="panelHeading"><div><div className="eyebrow">{t("DETAILED CONDITIONS","تفاصيل الظروف الجوية")}</div><h2>{analysisView === "details" ? t("Selected forecast events","أحداث التوقعات المحددة") : t("Operational timeline","الجدول الزمني للتشغيل")}</h2></div><span>{timelineRows.length} {t("events · max 5 per day","أحداث · بحد أقصى 5 يوميًا")}</span></div>{periodRows.length === 0 ? <div className="emptyState"><strong>{t("No forecast loaded","لم يتم تحميل توقعات")}</strong><p>{t("Upload a StormGeo PDF to view its weather periods.","ارفع تقرير StormGeo لعرض فترات الطقس.")}</p></div> : <div className="periodCards">{timelineRows.map((r,i)=><article className="periodCard" key={i}><div className="periodCardTop"><div><strong>{r.day} · {r.date}</strong><span>{r.time} GST</span></div><span className={`statusBadge ${r.pass ? "statusGood" : "statusBad"}`}>{r.pass ? "GO" : "NO-GO"}</span></div><div className="periodMetrics"><div><span>{t("WIND DIRECTION","اتجاه الرياح")}</span><strong>{r.dir}</strong></div><div><span>Ws50m</span><strong className={r.ws50m !== null && r.ws50m >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.ws50m !== null ? n1(r.ws50m) : "—"} <small>{t("kn","عقدة")}</small></strong></div><div><span>Hmax</span><strong className={r.hmax !== null && r.hmax > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.hmax !== null ? n1(r.hmax) : "—"} <small>قدم</small></strong></div><div><span>Tp</span><strong className={r.tp !== null && r.tp > criteria.tpMax ? "badNum" : "goodNum"}>{r.tp !== null ? n1(r.tp) : "—"} <small>ث</small></strong></div></div>{!r.pass && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}</section>}
+          {analysisView === "summary" ? <section className="contentPanel offshorePanel"><div className="panelHeading"><h2>{t("Daily Summary","الملخص اليومي")}</h2><span>{dailySummary.length} {t("days","أيام")}</span></div>{dailySummary.map((r,i)=><div className="summaryLine" key={i}><b>{r.day} · {r.date}</b><span>{r.maxWind ?? "—"} kts</span><span>{r.maxSea ?? "—"} ft</span><strong className={r.status === "SUITABLE" ? "goodNum" : "badNum"}>{r.status === "SUITABLE" ? t("GO","مناسب") : t("NO-GO","غير مناسب")}</strong></div>)}</section> :
+          <section className="contentPanel offshorePanel"><div className="panelHeading"><div><div className="eyebrow">{t("DETAILED CONDITIONS","تفاصيل الظروف الجوية")}</div><h2>{analysisView === "details" ? t("Selected forecast events","أحداث التوقعات المحددة") : t("Operational timeline","الجدول الزمني للتشغيل")}</h2></div><span>{timelineRows.length} {t("events · max 5 per day","أحداث · بحد أقصى 5 يوميًا")}</span></div>{periodRows.length === 0 ? <div className="emptyState"><strong>{t("No forecast loaded","لم يتم تحميل توقعات")}</strong><p>{t("Upload a StormGeo PDF to view its weather periods.","ارفع تقرير StormGeo لعرض فترات الطقس.")}</p></div> : <div className="periodCards">{timelineRows.map((r,i)=><article className="periodCard" key={i}><div className="periodCardTop"><div><strong>{r.day} · {r.date}</strong><span>{r.time} GST</span></div><span className={`statusBadge ${r.pass ? "statusGood" : "statusBad"}`}>{r.pass ? t("GO","مناسب") : t("NO-GO","غير مناسب")}</span></div><div className="periodMetrics"><div><span>{t("WIND DIRECTION","اتجاه الرياح")}</span><strong>{r.dir}</strong></div><div><span>Ws50m</span><strong className={r.ws50m !== null && r.ws50m >= criteria.ws50mMax ? "badNum" : "goodNum"}>{r.ws50m !== null ? n1(r.ws50m) : "—"} <small>{t("kn","عقدة")}</small></strong></div><div><span>Hmax</span><strong className={r.hmax !== null && r.hmax > criteria.hmaxMax ? "badNum" : "goodNum"}>{r.hmax !== null ? n1(r.hmax) : "—"} <small>قدم</small></strong></div><div><span>Tp</span><strong className={r.tp !== null && r.tp > criteria.tpMax ? "badNum" : "goodNum"}>{r.tp !== null ? n1(r.tp) : "—"} <small>ث</small></strong></div></div>{!r.pass && <p className="dailyReason">{r.reason}</p>}</article>)}</div>}</section>}
 
         </>}
         {activeTab === "insights" && <>
