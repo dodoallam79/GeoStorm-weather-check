@@ -1156,3 +1156,42 @@ body { background:#f3f7f8 !important; color:#102b38 !important; }
   font-weight: 750;
   text-align: center;
 }
+
+
+/* Arabic / English language switch and RTL support */
+.topbarActions { display:flex; align-items:center; gap:10px; }
+.languageToggle {
+  min-height:32px; padding:0 11px; border:1px solid #cbdde1; border-radius:9px;
+  background:#f4f9fa; color:#087e88; font-size:11px; font-weight:850; cursor:pointer;
+}
+[dir="rtl"] .appBrand { flex-direction:row; }
+[dir="rtl"] .proHeroEyebrow,
+[dir="rtl"] .proSectionHead,
+[dir="rtl"] .proReportTop,
+[dir="rtl"] .proAsideTop,
+[dir="rtl"] .proAsideFoot { direction:rtl; }
+[dir="rtl"] .proHeroCopy,
+[dir="rtl"] .proSection,
+[dir="rtl"] .proReportCard,
+[dir="rtl"] .proProcess,
+[dir="rtl"] .subpageHero,
+[dir="rtl"] .contentPanel,
+[dir="rtl"] .settingsPanel,
+[dir="rtl"] .settingsNote { text-align:right; }
+[dir="rtl"] .proPrimaryButton,
+[dir="rtl"] .proReportActions button { text-align:right; }
+[dir="rtl"] .proReportActions b { float:left; }
+[dir="rtl"] .proFooterNote { flex-direction:row; }
+[dir="rtl"] .summaryLine,
+[dir="rtl"] .periodCardTop,
+[dir="rtl"] .periodMetrics,
+[dir="rtl"] .dailyCardTop,
+[dir="rtl"] .dailyMetrics { direction:rtl; }
+[dir="rtl"] .insightBar { direction:rtl; }
+[dir="rtl"] .insightBar > div { direction:ltr; }
+[dir="rtl"] .settingsField label,
+[dir="rtl"] .settingsField small,
+[dir="rtl"] .criteriaPreview { text-align:right; }
+[dir="rtl"] .inputWithUnit { direction:rtl; }
+[dir="rtl"] .navItem { direction:rtl; }
+.geoSplash[dir="rtl"] .geoSplashName { direction:rtl; }
