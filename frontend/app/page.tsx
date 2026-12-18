@@ -324,7 +324,7 @@ export default function Page() {
   if (showSplash) {
     return (
       <main className="geoSplash" lang="en" dir="ltr" aria-label={"GeoStorm starting screen"}>
-        <div className="geoSplashLogo" aria-hidden="true">≋</div>
+        <div className="geoSplashLogo" aria-hidden="true"><img src="/geostorm-blue-app-icon.svg" alt="" /></div>
         <div className="geoSplashName"><strong>GeoStorm</strong><span>{"OFFSHORE INTELLIGENCE"}</span></div>
         <div className="geoSplashStatus"><i /> {"WEATHER CRITERIA ANALYSIS"}</div>
       </main>
@@ -334,7 +334,7 @@ export default function Page() {
   return (
     <main className="appShell offshoreShell" dir="ltr" lang="en">
       <header className="appTopbar offshoreTopbar">
-        <div className="appBrand"><div className="appLogo">≋</div><div><div className="appName">{"GeoStorm criteria analysis"}</div><div className="appSubtitle">{"OFFSHORE INTELLIGENCE"}</div></div></div>
+        <div className="appBrand"><div className="appLogo"><img src="/geostorm-blue-app-icon.svg" alt="" /></div><div><div className="appName">{"GeoStorm criteria analysis"}</div><div className="appSubtitle">{"OFFSHORE INTELLIGENCE"}</div></div></div>
         <div className="topbarActions"><div className={busy ? "connectionState isBusy" : "connectionState"}><span className="connectionDot" />{busy ? "ANALYZING" : "SYSTEM READY"}</div></div>
       </header>
 
